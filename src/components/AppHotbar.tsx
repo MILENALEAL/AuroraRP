@@ -1,0 +1,68 @@
+import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/lib/auth";
+import { AuthMenu } from "./AuthMenu";
+import { links } from "@/lib/links";
+import { GraduationCap, Shield } from "lucide-react";
+export function AppHotbar() {
+  const a = useAuth();
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/50 bg-background/90 backdrop-blur-md">
+      <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-gold">
+          <img src="/logo.png" alt="" className="h-10 w-10 rounded-full" />
+          Aurora RP
+        </Link>
+        <div className="order-last flex w-full flex-wrap items-center justify-center gap-1 lg:order-none lg:w-auto">
+          {(
+            [
+              { to: "/", label: "Início" },
+              { to: "/regras", label: "Regras" },
+              { to: "/escola", label: "A Escola" },
+              {
+                to: a.profile ? "/painel-aluno" : "/inscricao",
+                label: a.profile ? "Painel do Aluno" : "Inscrição",
+              },
+              { to: "/trabalhe-conosco", label: "Trabalhe Conosco" },
+            ] as const
+          ).map((i) => (
+            <Link
+              key={i.to}
+              to={i.to}
+              activeOptions={{ exact: true }}
+              activeProps={{ className: "bg-gold/10 text-gold" }}
+              className="rounded-sm px-3 py-2 text-xs hover:bg-gold/10 hover:text-gold"
+            >
+              {i.label}
+            </Link>
+          ))}
+          {a.isProfessor && !a.isStaff && (
+            <Link
+              to="/gestao-escolar"
+              className="border border-gold/40 px-3 py-2 text-xs text-gold"
+            >
+              <GraduationCap className="mr-1 inline h-4 w-4" />
+              Gestão Escolar
+            </Link>
+          )}
+          {a.isStaff && (
+            <Link to="/staff" className="border border-gold/40 px-3 py-2 text-xs text-gold">
+              <Shield className="mr-1 inline h-4 w-4" />
+              STAFF
+            </Link>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          {links.discord && (
+            <a
+              href={links.discord}
+              className="hidden border border-gold/40 px-3 py-2 text-xs text-gold sm:block"
+            >
+              Servidor
+            </a>
+          )}
+          <AuthMenu />
+        </div>
+      </nav>
+    </header>
+  );
+}

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /staff
+Disallow: /gestao-escolar
+Disallow: /painel-aluno
+Disallow: /auth/callback
