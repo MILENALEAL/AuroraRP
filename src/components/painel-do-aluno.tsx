@@ -48,7 +48,7 @@ export function PainelDoAluno({ onLogout }: { onLogout?: () => void }) {
               className="h-16 w-16 rounded-full border border-gold/40"
             />
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-gold">Painel do aluno</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-gold">Pergaminho do aluno</p>
               <h1 className="mt-1 text-3xl text-foreground">{a.profile?.displayName}</h1>
               <p className="text-sm text-muted-foreground">
                 @{a.profile?.handle} · conta Discord vinculada
@@ -175,7 +175,7 @@ function SchoolDashboard() {
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-gold">Pergaminho estudantil</p>
           <h2 className="mt-2 text-4xl text-foreground">
-            Todo grande bruxo começa com uma história.
+            Todo grande bruxo começa do início.
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             Seu espaço escolar. Aqui estão cronograma, grade curricular, professores, aulas, mural e

@@ -60,7 +60,7 @@ export function LoginGate() {
       </div>
       <h3 className="mt-6 text-2xl text-gold">A coruja precisa saber quem você é</h3>
       <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted-foreground">
-        Entre com o Discord para escrever sua carta. Use a sua conta vinculada.
+        Entre com o Discord para escrever sua carta.
       </p>
     </div>
   );
@@ -114,7 +114,7 @@ export function LetterForm({ onFinished }: { onFinished: () => void }) {
       <div className="parchment letter-appear mx-auto max-w-xl px-8 py-12 text-center">
         <p className="font-script text-5xl">A coruja partiu!</p>
         <p className="mx-auto mt-4 max-w-sm italic leading-relaxed text-[color:var(--ink-soft)]">
-          Sua carta chegou ao castelo. O protocolo foi registrado no seu histórico.
+          Sua carta chegou ao castelo.
         </p>
         <button
           onClick={() => void navigator.clipboard?.writeText(protocolCode(doneId))}
@@ -335,13 +335,13 @@ export function LetterStatus({
           <p className="font-script text-4xl md:text-5xl">Para {app.character_name},</p>
           <p className="mt-4 leading-relaxed">
             {app.status === "pending" &&
-              "Sua carta chegou ao castelo e aguarda a leitura da equipe."}
+              "Sua carta chegou ao castelo e aguarda a leitura do corpo docente."}
             {(app.status === "approved" || app.status === "interview") &&
-              "Sua carta foi aprovada pela equipe! A próxima etapa é a entrevista. Confira os horários de entrevistas disponíveis da escola em nosso servidor do Discord."}
+              "Sua carta foi aprovada! Você foi convocado para a próxima etapa da admissão! Confira os horários de entrevistas disponíveis da escola em nosso servidor do Discord."}
             {app.status === "admitted" &&
-              "Sua admissão foi concluída. A seleção da casa acontecerá dentro do jogo."}
+              "As portas do castelo estão abertas para você! Temos o prazer de anunciar que sua admissão foi oficialmente concedida. Em breve, você percorrerá corredores repletos de segredos, descobrirá os mistérios da magia e escreverá sua própria história. Sua casa ainda é um mistério que somente a cerimônia de seleção poderá revelar. Prepare suas vestes, sua varinha e sua coragem. O próximo capítulo começa agora. Seja bem-vindo ao Aurora RP!"}
             {app.status === "rejected" &&
-              "A equipe leu sua carta e pediu ajustes. Você pode escrever uma nova carta quando quiser."}
+              "A equipe leu sua carta e pediu ajustes. Você pode escrever uma nova carta quando quiser!"}
           </p>
         </div>
       </div>
@@ -352,7 +352,7 @@ export function LetterStatus({
           rel="noopener noreferrer"
           className="mt-6 block rounded-sm border border-gold/50 p-3 text-center"
         >
-          Conferir horários no Discord
+          Conferir horários.
         </a>
       )}
       {app.status === "admitted" && (
