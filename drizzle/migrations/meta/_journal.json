@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796238166974,
+      "tag": "0000_whitelist_and_staff_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796238357065,
+      "tag": "0001_staff_members_registry",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796238540527,
+      "tag": "0002_whitelist_staff_response",
+      "breakpoints": true
+    }
+  ]
+}
