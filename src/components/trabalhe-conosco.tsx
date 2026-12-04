@@ -89,7 +89,7 @@ export function TrabalheConosco() {
         </p>
       </div>
       {!isLogged && (
-        <div className="mx-auto mt-12 max-w-xl rounded-sm border border-gold/20 bg-card/60 p-8 text-center">
+        <div className="mx-auto mt-12 max-w-xl rounded-xl border border-gold/20 bg-card/60 p-8 text-center">
           <p className="text-lg text-gold">Entre com o Discord para se candidatar.</p>
           <p className="mt-2 text-sm text-muted-foreground">
             Use o botão Entrar no topo da página.
@@ -104,7 +104,7 @@ export function TrabalheConosco() {
               key={id}
               disabled={!isLogged}
               onClick={() => open(id)}
-              className="group rounded-sm border border-border bg-card/60 p-8 text-left transition hover:-translate-y-1 hover:border-gold/60 disabled:cursor-not-allowed disabled:opacity-50"
+              className="group rounded-xl border border-border bg-card/60 p-8 text-left transition hover:-translate-y-1 hover:border-gold/60 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Icon className="h-10 w-10 text-gold" strokeWidth={1.3} />
               <h2 className="mt-6 text-2xl text-foreground">{title}</h2>
@@ -117,7 +117,7 @@ export function TrabalheConosco() {
       </div>
       {active && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-          <div className="max-h-[90vh] overflow-y-auto w-full max-w-2xl rounded-sm border border-gold/30 bg-[#0B0A0E]/95 p-6 shadow-[0_0_60px_rgba(43,15,42,.8)]">
+          <div className="max-h-[90vh] overflow-y-auto w-full max-w-2xl rounded-xl border border-gold/30 bg-[#0B0A0E]/95 p-6 shadow-[0_0_60px_rgba(43,15,42,.8)]">
             <div className="flex items-center justify-between border-b border-border pb-5">
               <div>
                 <p className="text-xs uppercase tracking-widest text-gold">Trabalhe Conosco</p>
@@ -139,7 +139,7 @@ export function TrabalheConosco() {
                 </p>
                 <button
                   onClick={close}
-                  className="mt-7 border border-gold/40 px-6 py-3 text-xs uppercase tracking-widest text-gold"
+                  className="mt-7 rounded-xl border border-gold/40 px-6 py-3 text-xs uppercase tracking-widest text-gold"
                 >
                   Voltar
                 </button>
@@ -154,7 +154,7 @@ export function TrabalheConosco() {
                 </p>
                 <button
                   onClick={close}
-                  className="mt-7 border border-gold/40 px-6 py-3 text-xs uppercase tracking-widest text-gold"
+                  className="mt-7 rounded-xl border border-gold/40 px-6 py-3 text-xs uppercase tracking-widest text-gold"
                 >
                   Fechar
                 </button>
@@ -241,14 +241,14 @@ function WorkForm({
             value={answers[label] ?? ""}
             onChange={(e) => setAnswers({ ...answers, [label]: e.target.value })}
             placeholder={placeholder}
-            className="mt-2 w-full rounded-sm border border-border bg-background/50 p-3 text-sm text-foreground outline-hidden focus:border-gold"
+            className="mt-2 w-full rounded-xl border border-border bg-background/50 p-3 text-sm text-foreground outline-hidden focus:border-gold"
           />
         </label>
       ))}
       <button
         disabled={sending}
         type="submit"
-        className="w-full rounded-sm border border-gold/50 bg-gold/5 px-5 py-3 text-sm uppercase tracking-widest text-gold hover:bg-gold hover:text-black"
+        className="w-full rounded-xl border border-gold/50 bg-gold/5 px-5 py-3 text-sm uppercase tracking-widest text-gold hover:bg-gold hover:text-black"
       >
         Enviar candidatura
       </button>

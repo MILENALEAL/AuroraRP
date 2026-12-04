@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 export function message(e: unknown) {
-  return e instanceof Error ? e.message : String(e);
+  const detail = e instanceof Error ? e.message : String(e);
+  if (detail.includes("CHARACTER_NOT_LINKED_TO_SUBJECT"))
+    return "Este personagem professor não está vinculado à disciplina selecionada.";
+  return detail;
 }
 export function report(e: unknown) {
   toast.error(message(e));

@@ -54,7 +54,7 @@ function Ink({
 
 export function LoginGate() {
   return (
-    <div className="mx-auto max-w-xl rounded-sm border border-gold/30 bg-card/60 p-10 text-center shadow-[0_0_80px_-20px_var(--plum)] backdrop-blur-xl">
+    <div className="mx-auto max-w-xl rounded-xl border border-gold/30 bg-card/60 p-10 text-center shadow-[0_0_80px_-20px_var(--plum)] backdrop-blur-xl">
       <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-gold/50 text-gold">
         <LogIn className="h-7 w-7" strokeWidth={1.3} />
       </div>
@@ -145,7 +145,7 @@ export function LetterForm({ onFinished }: { onFinished: () => void }) {
         Escrevo por ter sido esquecido pelo Livro de Admissão. Peço, com a devida humildade, um
         lugar entre os alunos de Hogwarts.
       </p>
-      <div className="ink-notice mt-7 rounded-sm px-4 py-3 text-[0.95rem] leading-relaxed">
+      <div className="ink-notice mt-7 rounded-xl px-4 py-3 text-[0.95rem] leading-relaxed">
         <strong className="font-display tracking-wide">Servidor +18.</strong> Este é um servidor
         exclusivo para maiores de 18 anos. Ao enviar, você confirma que tem mais de 18 anos.
       </div>
@@ -322,7 +322,7 @@ export function LetterStatus({
           <div className="text-xl tracking-[0.3em]">{protocolCode(app.id)}</div>
         </div>
         <span
-          className="-rotate-2 rounded-sm border-2 px-3 py-1 font-display text-xs uppercase tracking-[0.18em]"
+          className="-rotate-2 rounded-xl border-2 px-3 py-1 font-display text-xs uppercase tracking-[0.18em]"
           style={{ color: st.color, borderColor: st.color }}
         >
           {st.label}
@@ -350,13 +350,13 @@ export function LetterStatus({
           href={links.discord}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 block rounded-sm border border-gold/50 p-3 text-center"
+          className="mt-6 block rounded-xl border border-gold/50 p-3 text-center"
         >
           Conferir horários.
         </a>
       )}
       {app.status === "admitted" && (
-        <div className="mt-8 rounded-sm border border-green-800/30 bg-green-950/10 p-5">
+        <div className="mt-8 rounded-xl border border-green-800/30 bg-green-950/10 p-5">
           <p className="text-sm text-green-800">Sua casa será definida dentro do jogo.</p>
           {links.game ? (
             <a

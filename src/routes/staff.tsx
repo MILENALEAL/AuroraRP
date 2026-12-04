@@ -2,10 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AccessGate } from "@/components/AccessGate";
+import { AcademicManagement } from "@/components/AcademicManagement";
 import { admissionsRepository as repo } from "@/repositories";
 import { QueryState, report } from "@/lib/feedback";
 import { appLabel, type Application, type WorkApplication } from "@/lib/models";
 import { btnPrimary, btnOutline } from "@/lib/ui";
+import { ScrollText, ClipboardList, Shield, Users, GraduationCap } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/staff")({
@@ -16,8 +18,9 @@ export const Route = createFileRoute("/staff")({
     </AccessGate>
   ),
 });
-const panel = "rounded-sm border border-border bg-card/70 p-4 md:p-6";
-const field = "w-full rounded-sm border border-border bg-background/50 p-3 text-sm";
+const panel = "aurora-surface rounded-2xl border border-border bg-card/70 p-5 md:p-7";
+const field =
+  "aurora-field w-full rounded-xl border border-border bg-background/50 px-4 py-3 text-sm";
 function Staff() {
   const a = useAuth();
   const qc = useQueryClient();
@@ -81,7 +84,7 @@ function Staff() {
   );
   const self = (id: string) => id === a.profile?.id && !a.isFounder;
   return (
-    <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 md:px-8">
+    <section className="aurora-management mx-auto max-w-7xl space-y-6 px-4 py-8 md:px-8">
       <header className={panel}>
         <p className="text-xs uppercase tracking-widest text-gold">Sala da equipe</p>
         <h1 className="mt-2 text-4xl">Painel de Admissões</h1>
@@ -94,7 +97,10 @@ function Staff() {
         {[
           ["Cartas", d.apps.length],
           ["Pendentes", d.apps.filter((x) => x.status === "pending").length],
-          ["Entrevistas", d.apps.filter((x) => x.status === "approved" || x.status === "interview").length],
+          [
+            "Entrevistas",
+            d.apps.filter((x) => x.status === "approved" || x.status === "interview").length,
+          ],
           ["Admissões", d.apps.filter((x) => x.status === "admitted").length],
         ].map(([label, count]) => (
           <div key={label} className={panel}>
@@ -103,12 +109,15 @@ function Staff() {
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap gap-2">
-        {[
-          ["letters", "Cartas"],
-          ["work", "Trabalhe Conosco"],
-          ["roles", "Cargos"],
-        ].map(([id, label]) => (
+      <div className="aurora-tabs flex flex-wrap gap-2 rounded-2xl border border-border bg-card/50 p-2">
+        {(
+          [
+            ["letters", "Cartas", ScrollText],
+            ["work", "Trabalhe Conosco", ClipboardList],
+            ["roles", "Cargos", Shield],
+            ["characters", "Personagens", Users],
+          ] as const
+        ).map(([id, label, Icon]) => (
           <button
             key={id}
             onClick={() => {
@@ -119,16 +128,20 @@ function Staff() {
               setSelectedWork(null);
               setResponse("");
             }}
-            className={`border border-border px-4 py-3 ${view === id ? "text-gold bg-gold/10" : "text-muted-foreground"}`}
+            aria-pressed={view === id}
+            className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${view === id ? "text-gold bg-gold/10 ring-1 ring-gold/30" : "text-muted-foreground hover:bg-gold/5"}`}
           >
-            {label}
+            <Icon className="h-4 w-4" /> {label}
           </button>
         ))}
-        <Link to="/gestao-escolar" className="border border-border px-4 py-3 text-gold">
-          Gestão Escolar
+        <Link
+          to="/gestao-escolar"
+          className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-gold hover:bg-gold/5"
+        >
+          <GraduationCap className="h-4 w-4" /> Gestão Escolar
         </Link>
       </div>
-      {view !== "roles" && (
+      {(view === "letters" || view === "work") && (
         <div className="grid gap-3 sm:grid-cols-2">
           <input
             className={field}
@@ -150,6 +163,7 @@ function Staff() {
           </select>
         </div>
       )}
+      {view === "characters" && <AcademicManagement mode="staff" />}
       {view === "letters" && (
         <div className={panel}>
           <h2 className="mb-4 text-2xl text-gold">Cartas</h2>
@@ -160,7 +174,7 @@ function Staff() {
                 setSelected(x.id);
                 setResponse("");
               }}
-              className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-border p-4 text-left hover:bg-gold/5"
+              className="flex w-full flex-wrap items-center justify-between gap-2 mb-2 rounded-xl border border-border bg-background/20 p-4 text-left hover:bg-gold/5"
             >
               <div>
                 <p className="font-display text-lg">{x.character_name}</p>
@@ -168,7 +182,9 @@ function Staff() {
                   @{x.discord_username} · {new Date(x.created_at).toLocaleString("pt-BR")}
                 </p>
               </div>
-              <span className="text-xs uppercase text-gold">{appLabel[x.status]}</span>
+              <span className="rounded-full border border-gold/20 bg-gold/5 px-3 py-1 text-xs text-gold">
+                {appLabel[x.status]}
+              </span>
             </button>
           ))}
           {!filtered.length && (
@@ -186,7 +202,7 @@ function Staff() {
                 setSelectedWork(x.id);
                 setResponse("");
               }}
-              className="flex w-full justify-between gap-3 border-t border-border p-4 text-left"
+              className="flex w-full justify-between gap-3 mb-2 rounded-xl border border-border bg-background/20 p-4 text-left"
             >
               <span>
                 {person(x.applicant_id)?.display_name ?? "Candidato"} ·{" "}
@@ -353,7 +369,7 @@ function Staff() {
                     onClick={() =>
                       void act(
                         () =>
-                          (app.status === "approved" || app.status === "interview")
+                          app.status === "approved" || app.status === "interview"
                             ? repo.finish(app.id, false, response)
                             : repo.review(app.id, "rejected", response),
                         "Reprovar esta inscrição?",

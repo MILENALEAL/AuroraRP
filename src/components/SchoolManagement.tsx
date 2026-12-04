@@ -6,16 +6,28 @@ import { useAuth } from "@/lib/auth";
 import { schoolRepository as repo } from "@/repositories";
 import { QueryState, report } from "@/lib/feedback";
 import { SchoolCalendar } from "./SchoolCalendar";
+import { AcademicManagement } from "./AcademicManagement";
+import { RecoveryManagement } from "./WeeklyRecovery";
 import { btnPrimary, btnOutline } from "@/lib/ui";
 import type { LessonPlan, SchoolClass, SchoolSubject, SchoolNotice } from "@/lib/models";
+import {
+  CalendarDays,
+  CalendarPlus,
+  BookOpen,
+  ScrollText,
+  NotebookPen,
+  GraduationCap,
+  ClipboardCheck,
+  FileText,
+} from "lucide-react";
 import { toast } from "sonner";
 const field =
-  "w-full rounded-sm border border-border bg-background/50 p-3 text-sm outline-none focus:border-gold";
-const panel = "rounded-sm border border-border bg-card/70 p-4 md:p-6";
+  "aurora-field w-full rounded-xl border border-border bg-background/50 px-4 py-3 text-sm outline-none focus:border-gold";
+const panel = "aurora-surface rounded-2xl border border-border bg-card/70 p-5 md:p-7";
 function Label({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <label className="block space-y-1">
-      <span className="text-xs uppercase tracking-wider text-gold">{name}</span>
+    <label className="block space-y-2">
+      <span className="text-sm font-medium text-foreground/90">{name}</span>
       {children}
     </label>
   );
@@ -27,8 +39,18 @@ export function SchoolManagement() {
   const q = useQuery({ queryKey: ["school", uid], queryFn: repo.load });
   const plans = useQuery({ queryKey: ["plans", uid], queryFn: repo.plans });
   const [tab, setTab] = useState("calendar");
+  const [rosterLesson, setRosterLesson] = useState<string | null>(null);
+  const roster = useQuery({
+    queryKey: ["lesson-roster", uid, rosterLesson],
+    queryFn: () => repo.roster(rosterLesson!),
+    enabled: !!rosterLesson,
+    refetchInterval: 15000,
+  });
   const [busy, setBusy] = useState(false);
   const [lesson, setLesson] = useState<SchoolClass | null>(null);
+  const [lessonSubject, setLessonSubject] = useState("");
+  const [lessonTeacher, setLessonTeacher] = useState("");
+  const [lessonType, setLessonType] = useState("aula");
   const [subject, setSubject] = useState<SchoolSubject | null>(null);
   const [notice, setNotice] = useState<SchoolNotice | null>(null);
   const [plan, setPlan] = useState<LessonPlan | null>(null);
@@ -42,10 +64,14 @@ export function SchoolManagement() {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["school"] }),
         qc.invalidateQueries({ queryKey: ["plans"] }),
+        qc.invalidateQueries({ queryKey: ["lesson-roster"] }),
       ]);
       toast.success("Alteração salva.");
       if (reset) {
         setLesson(null);
+        setLessonSubject("");
+        setLessonTeacher("");
+        setLessonType("aula");
         setSubject(null);
         setNotice(null);
         setPlan(null);
@@ -67,12 +93,15 @@ export function SchoolManagement() {
   };
   const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
   const tabs = [
-    ["calendar", "Cronograma"],
-    ["lesson", "Marcar aula"],
-    ["subjects", "Disciplinas"],
-    ["wall", "Mural"],
-    ["plans", "Planejamento de aulas"],
-  ];
+    ["calendar", "Cronograma", CalendarDays],
+    ["lesson", "Marcar aula", CalendarPlus],
+    ["subjects", "Disciplinas", BookOpen],
+    ["wall", "Mural", ScrollText],
+    ["plans", "Planejamento de aulas", NotebookPen],
+    ["attendance", "Chamada e provas", ClipboardCheck],
+    ["recovery", "Recuperação", FileText],
+    ["academic", "Vida acadêmica", GraduationCap],
+  ] as const;
   if (!d || q.error)
     return (
       <QueryState loading={q.isPending} error={q.error}>
@@ -83,6 +112,12 @@ export function SchoolManagement() {
   const eligibleSubjects = d.subjects.filter(
     (s) => s.is_active && (a.isStaff || s.teacherIds.includes(uid)),
   );
+  const eligibleTeachers = professors.filter(
+    (p) =>
+      (a.isStaff || p.user_id === uid) &&
+      (!lessonSubject ||
+        eligibleSubjects.find((s) => s.id === lessonSubject)?.teacherCharacterIds.includes(p.id)),
+  );
   const own = (id: string | null) => a.isStaff || id === uid;
   const exportPlan = (p: LessonPlan, student: boolean) =>
     downloadLessonPlan(p, {
@@ -91,7 +126,7 @@ export function SchoolManagement() {
       student,
     });
   return (
-    <section className="mx-auto max-w-7xl space-y-6 px-4 py-8 md:px-8">
+    <section className="aurora-management mx-auto max-w-7xl space-y-6 px-4 py-8 md:px-8">
       <header className={panel}>
         <p className="text-xs uppercase tracking-widest text-gold">Escola</p>
         <h1 className="mt-2 text-3xl md:text-4xl">Gestão Escolar</h1>
@@ -99,36 +134,82 @@ export function SchoolManagement() {
           Organize aulas, disciplinas, comunicados e seus planejamentos.
         </p>
       </header>
-      <div className="flex flex-wrap gap-2">
-        {tabs.map(([id, label]) => (
+      <div className="aurora-tabs flex flex-wrap gap-2 rounded-2xl border border-border bg-card/50 p-2">
+        {tabs.map(([id, label, Icon]) => (
           <button
             key={id}
-            onClick={() => setTab(id!)}
-            className={`border border-border px-4 py-3 text-sm ${tab === id ? "bg-gold/10 text-gold" : "text-muted-foreground"}`}
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
+            className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${tab === id ? "bg-gold/10 text-gold ring-1 ring-gold/30" : "text-muted-foreground hover:bg-gold/5 hover:text-foreground"}`}
           >
-            {label}
+            <Icon className="h-4 w-4" /> {label}
           </button>
         ))}
       </div>
+      {tab === "academic" && <AcademicManagement />}
+      {tab === "attendance" && <AcademicManagement mode="attendance" />}
+      {tab === "recovery" && <RecoveryManagement />}
       {tab === "calendar" && (
         <div className={panel}>
           <SchoolCalendar classes={d.classes} management />
+          {rosterLesson && (
+            <div className="mt-4 rounded-lg border border-border p-4">
+              <div className="flex justify-between gap-2">
+                <h3>Inscritos · {d.classes.find((l) => l.id === rosterLesson)?.subject}</h3>
+                <button onClick={() => setRosterLesson(null)}>Fechar</button>
+              </div>
+              <QueryState loading={roster.isPending} error={roster.error}>
+                {roster.data?.length ? (
+                  <ul className="mt-2 space-y-1">
+                    {roster.data.map((p) => (
+                      <li key={p.character_id}>{p.name}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-sm text-muted-foreground">Nenhum inscrito.</p>
+                )}
+              </QueryState>
+            </div>
+          )}
           <div className="mt-6 space-y-3">
+            <h2 className="text-xl text-gold">Gerenciar programação</h2>
+            <p className="text-sm text-muted-foreground">
+              Consulte os inscritos, edite ou exclua suas aulas.
+            </p>
             {d.classes
               .filter((l) => own(l.teacherId))
               .map((l) => (
                 <div
                   key={l.id}
-                  className="flex flex-wrap items-center justify-between gap-2 border border-border p-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/30 p-4"
                 >
-                  <span>
-                    {l.date} · {l.time} · {l.subject} · {l.professor}
-                  </span>
-                  <div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-lg text-foreground">{l.subject}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {l.date.split("-").reverse().join("/")} · {l.time} · {l.professor}
+                    </p>
+                    {l.type !== "Evento" && (
+                      <p className="mt-2 text-xs text-gold">
+                        {l.registeredCount}/{l.maxStudents ?? "∞"} inscritos
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    {l.type !== "Evento" && (
+                      <button
+                        className="rounded-lg border border-gold/20 px-3 py-2 text-gold hover:bg-gold/10"
+                        onClick={() => setRosterLesson(rosterLesson === l.id ? null : l.id)}
+                      >
+                        Ver inscritos
+                      </button>
+                    )}
                     <button
-                      className="px-3 text-gold"
+                      className="rounded-lg border border-gold/20 px-3 py-2 text-gold hover:bg-gold/10"
                       onClick={() => {
                         setLesson(l);
+                        setLessonSubject(l.subjectId ?? "");
+                        setLessonTeacher(l.teacherCharacterId ?? "");
+                        setLessonType(l.type.toLowerCase());
                         setTab("lesson");
                       }}
                     >
@@ -136,7 +217,7 @@ export function SchoolManagement() {
                     </button>
                     <button
                       disabled={busy}
-                      className="text-red-300"
+                      className="rounded-lg px-3 py-2 text-sm text-red-300 hover:bg-red-500/10"
                       onClick={() => del(() => repo.deleteClass(l.id))}
                     >
                       Excluir
@@ -162,6 +243,7 @@ export function SchoolManagement() {
                   title: str(f, "title") || null,
                   starts_at: schoolDateTime(str(f, "date"), str(f, "time")),
                   duration_minutes: Number(f.get("duration")),
+                  max_students: str(f, "max_students") ? Number(f.get("max_students")) : null,
                   room: str(f, "room"),
                   description: str(f, "description"),
                 },
@@ -170,9 +252,20 @@ export function SchoolManagement() {
             )
           }
         >
-          <h2 className="text-2xl text-gold">
-            {lesson ? "Editar aula" : "Marcar aula, prova ou evento"}
-          </h2>
+          <div className="aurora-form-heading flex items-start gap-4 border-b border-border pb-5">
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gold/10 text-gold">
+              <CalendarPlus className="h-6 w-6" />
+            </div>
+            <div>
+              <h2 className="text-2xl text-gold">
+                {lesson ? "Editar aula" : "Marcar aula, prova ou evento"}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Defina os detalhes, o horário e as vagas. A programação será publicada no calendário
+                escolar.
+              </p>
+            </div>
+          </div>
           {!a.isStaff && !eligibleSubjects.length && (
             <p className="text-sm text-muted-foreground">
               Solicite à Staff um vínculo com uma disciplina para marcar aulas e provas. Eventos sem
@@ -184,7 +277,8 @@ export function SchoolManagement() {
               <select
                 className={field}
                 name="type"
-                defaultValue={lesson?.type.toLowerCase() ?? "aula"}
+                value={lessonType}
+                onChange={(e) => setLessonType(e.target.value)}
               >
                 <option value="aula">Aula</option>
                 <option value="prova">Prova</option>
@@ -192,8 +286,19 @@ export function SchoolManagement() {
               </select>
             </Label>
             <Label name="Disciplina">
-              <select className={field} name="subject" defaultValue={lesson?.subjectId ?? ""}>
-                <option value="">Sem disciplina (evento)</option>
+              <select
+                className={field}
+                name="subject"
+                required={lessonType !== "evento"}
+                value={lessonSubject}
+                onChange={(e) => {
+                  setLessonSubject(e.target.value);
+                  setLessonTeacher("");
+                }}
+              >
+                <option value="">
+                  {lessonType === "evento" ? "Sem disciplina (evento)" : "Selecione a disciplina"}
+                </option>
                 {eligibleSubjects.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
@@ -214,21 +319,22 @@ export function SchoolManagement() {
                 name="teacher"
                 required={!a.isStaff}
                 className={field}
-                defaultValue={lesson?.teacherCharacterId ?? ""}
+                value={lessonTeacher}
+                onChange={(e) => setLessonTeacher(e.target.value)}
               >
                 <option value="">{a.isStaff ? "Não definido" : "Selecione seu personagem"}</option>
-                {professors
-                  .filter((p) => a.isStaff || p.user_id === uid)
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
+                {eligibleTeachers.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
               </select>
+              {lessonSubject && !eligibleTeachers.length && (
+                <p className="text-xs text-muted-foreground">
+                  Nenhum professor vinculado a esta disciplina. Solicite o vínculo à Staff.
+                </p>
+              )}
             </Label>
-            <p className="text-xs text-muted-foreground">
-              O personagem precisa estar vinculado à disciplina escolhida.
-            </p>
             <Label name="Data (horário de Brasília)">
               <input
                 type="date"
@@ -258,6 +364,21 @@ export function SchoolManagement() {
                 className={field}
               />
             </Label>
+            <Label name="Máximo de alunos">
+              <input
+                type="number"
+                name="max_students"
+                min={1}
+                max={500}
+                step={1}
+                className={field}
+                placeholder="Ex.: 15"
+                defaultValue={lesson?.maxStudents ?? ""}
+              />
+              <span className="block text-xs text-muted-foreground">
+                Deixe em branco para não limitar as vagas.
+              </span>
+            </Label>
             <Label name="Sala">
               <input name="room" className={field} maxLength={80} defaultValue={lesson?.room} />
             </Label>
@@ -271,11 +392,23 @@ export function SchoolManagement() {
               defaultValue={lesson?.description}
             />
           </Label>
-          <button disabled={busy} className={btnPrimary}>
-            Salvar no calendário
-          </button>
+          <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
+            <button disabled={busy} className={btnPrimary}>
+              <CalendarPlus className="h-4 w-4" /> Salvar no calendário
+            </button>
+            <span className="text-xs text-muted-foreground">Visível aos alunos após salvar.</span>
+          </div>
           {lesson && (
-            <button type="button" className={btnOutline} onClick={() => setLesson(null)}>
+            <button
+              type="button"
+              className={btnOutline}
+              onClick={() => {
+                setLesson(null);
+                setLessonSubject("");
+                setLessonTeacher("");
+                setLessonType("aula");
+              }}
+            >
               Cancelar edição
             </button>
           )}
@@ -338,7 +471,7 @@ export function SchoolManagement() {
                 <>
                   <button
                     disabled={busy}
-                    className="text-red-300"
+                    className="rounded-lg px-3 py-2 text-sm text-red-300 hover:bg-red-500/10"
                     onClick={() => del(() => repo.deleteSubject(s.id))}
                   >
                     Excluir
@@ -349,7 +482,7 @@ export function SchoolManagement() {
                         key={id}
                         disabled={busy}
                         onClick={() => del(() => repo.unlinkTeacher(s.id, id))}
-                        className="border border-border p-2 text-xs"
+                        className="rounded-xl border border-border p-2 text-xs"
                       >
                         {d.teachers.find((p) => p.id === id)?.name ?? "Personagem anterior"} ×
                       </button>
@@ -441,7 +574,7 @@ export function SchoolManagement() {
                   </button>
                   <button
                     disabled={busy}
-                    className="text-red-300"
+                    className="rounded-lg px-3 py-2 text-sm text-red-300 hover:bg-red-500/10"
                     onClick={() => del(() => repo.deleteNotice(n.id))}
                   >
                     Excluir
@@ -585,7 +718,7 @@ export function SchoolManagement() {
                 </button>
                 <button
                   disabled={busy}
-                  className="text-red-300"
+                  className="rounded-lg px-3 py-2 text-sm text-red-300 hover:bg-red-500/10"
                   onClick={() => del(() => repo.deletePlan(p.id))}
                 >
                   Excluir

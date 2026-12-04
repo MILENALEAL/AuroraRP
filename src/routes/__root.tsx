@@ -134,7 +134,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        {/* Required: nested routes render here. Removing <div className="flex min-h-screen flex-col"><AppHotbar/><main className="flex-1"><Outlet/></main><footer className="border-t border-border bg-plum-deep/40 p-8 text-center text-sm text-muted-foreground"><div className="mb-3 flex justify-center gap-4">{links.discord&&<a href={links.discord}>Discord</a>}{links.instagram&&<a href={links.instagram}>Instagram</a>}{links.youtube&&<a href={links.youtube}>YouTube</a>}</div>© 2026 Aurora RP — Comunidade de Roleplay.</footer></div><Toaster theme="dark" position="bottom-right"/> breaks all child routes. */}
+        {}
         <MagicBackground />
         <CursorSparkles />
         <MagicMusic />
@@ -149,7 +149,7 @@ function RootComponent() {
               {links.instagram && <a href={links.instagram}>Instagram</a>}
               {links.youtube && <a href={links.youtube}>YouTube</a>}
             </div>
-            © 2026 Aurora RP — Comunidade de Roleplay.
+            © 2026 Aurora RP — Comunidade de Roleplay. De fãs para fãs. Todos os direitos reservados.
           </footer>
         </div>
         <Toaster theme="dark" position="bottom-right" />

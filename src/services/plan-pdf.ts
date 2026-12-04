@@ -1,8 +1,6 @@
 import type { LessonPlan } from "@/lib/models";
 
 type ExportOptions = { discipline: string; teacher: string; student: boolean };
-// Standard PDF fonts with WinAnsi encoding support Portuguese and Western European text.
-// Hex strings keep user content separate from PDF syntax and ensure ASCII byte offsets.
 const cp1252 = "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ";
 function hex(text: string) {
   return Array.from(text.normalize("NFC"), (c) => {
@@ -55,7 +53,7 @@ export function makeLessonPlanPdf(plan: LessonPlan, options: ExportOptions) {
   const start = () => {
     if (commands) pages.push(commands);
     commands = "0.75 0.59 0.26 RG 0.7 w 50 783 m 545 783 l S\n";
-    text("AURORA RP  |  ACADEMIA MAGICA", 12, 50, 804, true, "0.36 0.20 0.35");
+    text("AURORA RP", 12, 50, 804, true, "0.36 0.20 0.35");
     text(options.student ? "MATERIAL DE AULA" : "PLANEJAMENTO DOCENTE - PRIVADO", 9, 50, 768, true);
     y = 744;
   };

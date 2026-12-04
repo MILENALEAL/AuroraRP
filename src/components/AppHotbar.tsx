@@ -17,7 +17,7 @@ export function AppHotbar() {
             [
               { to: "/", label: "Início" },
               { to: "/regras", label: "Regras" },
-              { to: "/escola", label: "A Escola" },
+              { to: "/escola", label: "Lore" },
               {
                 to: a.profile ? "/painel-aluno" : "/inscricao",
                 label: a.profile ? "Painel do Aluno" : "Inscrição",
@@ -30,7 +30,7 @@ export function AppHotbar() {
               to={i.to}
               activeOptions={{ exact: true }}
               activeProps={{ className: "bg-gold/10 text-gold" }}
-              className="rounded-sm px-3 py-2 text-xs hover:bg-gold/10 hover:text-gold"
+              className="rounded-xl px-3 py-2 text-sm hover:bg-gold/10 hover:text-gold"
             >
               {i.label}
             </Link>
@@ -38,14 +38,17 @@ export function AppHotbar() {
           {a.isProfessor && !a.isStaff && (
             <Link
               to="/gestao-escolar"
-              className="border border-gold/40 px-3 py-2 text-xs text-gold"
+              className="rounded-xl border border-gold/40 px-3 py-2 text-xs text-gold"
             >
               <GraduationCap className="mr-1 inline h-4 w-4" />
               Gestão Escolar
             </Link>
           )}
           {a.isStaff && (
-            <Link to="/staff" className="border border-gold/40 px-3 py-2 text-xs text-gold">
+            <Link
+              to="/staff"
+              className="rounded-xl border border-gold/40 px-3 py-2 text-xs text-gold"
+            >
               <Shield className="mr-1 inline h-4 w-4" />
               STAFF
             </Link>
@@ -55,7 +58,7 @@ export function AppHotbar() {
           {links.discord && (
             <a
               href={links.discord}
-              className="hidden border border-gold/40 px-3 py-2 text-xs text-gold sm:block"
+              className="hidden rounded-xl border border-gold/40 px-3 py-2 text-xs text-gold sm:block"
             >
               Servidor
             </a>

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   BookOpen,
   Feather,
@@ -10,7 +9,7 @@ import {
   ChevronDown,
   UserCheck,
 } from "lucide-react";
-import { loreParagraphs } from "@/content/lore";
+import { loreChapters } from "@/content/lore";
 import { LetterDesk } from "@/components/WhitelistForm";
 import { btnPrimary, btnOutline } from "@/lib/ui";
 import { links } from "@/lib/links";
@@ -97,7 +96,7 @@ export function Regras() {
         {CARDS.map((c) => (
           <article
             key={c.title}
-            className="sparkle rounded-sm border border-border bg-card/70 p-8 hover:border-gold/60"
+            className="sparkle rounded-xl border border-border bg-card/70 p-8 hover:border-gold/60"
           >
             <c.icon className="h-7 w-7 text-gold" strokeWidth={1.3} />
             <h3 className="mt-6 text-xl text-foreground">{c.title}</h3>
@@ -110,41 +109,67 @@ export function Regras() {
 }
 
 export function Escola() {
-  const [open, setOpen] = useState(false);
-  const shown = open ? loreParagraphs : loreParagraphs.slice(0, 4);
   return (
-    <section className="mx-auto max-w-3xl px-6 py-24">
-      <Eyebrow>A Escola</Eyebrow>
-      <h2 className="mt-6 text-center text-4xl text-gold md:text-5xl">
-        A Geração Esquecida de Hogwarts
-      </h2>
-      <p className="mx-auto mt-6 max-w-xl text-center italic text-muted-foreground">
-        Nem todas as atrocidades cometidas durante a ascensão de Voldmort deixaram ruínas, corpos ou
-        marcas visíveis.
-      </p>
-      <div className="mt-14 rounded-sm border border-border bg-card/60 p-8 shadow-[0_0_60px_-20px_var(--plum)] backdrop-blur-sm md:p-12">
-        <div className="space-y-5 leading-relaxed text-foreground/90">
-          {shown.map((p, i) => (
-            <p
-              key={i}
-              className={
-                i === 0
-                  ? "first-letter:float-left first-letter:mr-3 first-letter:font-display first-letter:text-6xl first-letter:leading-none first-letter:text-gold"
-                  : ""
-              }
+    <section className="mx-auto max-w-5xl px-4 py-16 md:px-8 md:py-24">
+      <header className="mx-auto max-w-3xl text-center">
+        <Eyebrow>Lore · 2001</Eyebrow>
+        <h1 className="mt-6 text-4xl text-gold md:text-5xl">A Geração Esquecida de Hogwarts</h1>
+        <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
+          O Livro de Admissão, o legado da guerra e o retorno de uma geração esquecida.
+        </p>
+      </header>
+      <nav aria-label="Capítulos da lore" className="mt-10 grid gap-3 sm:grid-cols-3">
+        {loreChapters.map((chapter, i) => (
+          <a
+            key={chapter.title}
+            href={`#capitulo-${i + 1}`}
+            className="aurora-surface group flex flex-col gap-3 rounded-2xl border border-border bg-card/70 p-5 transition hover:border-gold/50"
+          >
+            <span className="font-display text-sm text-gold">{["I", "II", "III"][i]}</span>
+            <span className="font-display text-lg text-foreground">{chapter.title}</span>
+            <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-gold">
+              Ler capítulo <ArrowUpRight className="h-3 w-3" />
+            </span>
+          </a>
+        ))}
+      </nav>
+      <div className="mt-8 space-y-6">
+        {loreChapters.map((chapter, i) => (
+          <article
+            key={chapter.title}
+            id={`capitulo-${i + 1}`}
+            className="aurora-surface scroll-mt-32 rounded-2xl border border-border bg-card/70 px-6 py-9 md:px-14 md:py-12"
+          >
+            <header className="mb-8 border-b border-border pb-6 text-center">
+              <p className="text-xs uppercase tracking-[0.22em] text-gold">
+                Capítulo {["I", "II", "III"][i]}
+              </p>
+              <h2 className="mt-3 text-3xl leading-tight text-gold md:text-4xl">{chapter.title}</h2>
+            </header>
+            <div className="mx-auto max-w-[66ch] space-y-5 font-ink text-lg leading-[1.8] text-foreground/90 md:text-xl">
+              {chapter.paragraphs.map((paragraph, j) => (
+                <p
+                  key={j}
+                  className={
+                    j === 0
+                      ? "first-letter:float-left first-letter:mr-3 first-letter:font-display first-letter:text-6xl first-letter:leading-none first-letter:text-gold"
+                      : ""
+                  }
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+            <div
+              className="mt-9 flex items-center justify-center gap-3 text-gold/60"
+              aria-hidden="true"
             >
-              {p}
-            </p>
-          ))}
-        </div>
-        {!open && (
-          <div className="pointer-events-none -mt-24 h-24 bg-linear-to-t from-card to-transparent" />
-        )}
-        <div className="mt-8 text-center">
-          <button onClick={() => setOpen((o) => !o)} className={btnOutline}>
-            {open ? "Recolher história" : "Ler a história completa"}
-          </button>
-        </div>
+              <span className="h-px w-16 bg-gold/30" />
+              <Sparkles className="h-4 w-4" />
+              <span className="h-px w-16 bg-gold/30" />
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
@@ -177,7 +202,7 @@ export function Inscricao({ isLogged, onLogin }: { isLogged: boolean; onLogin: (
         {STEPS.map((s) => (
           <article
             key={s.n}
-            className="sparkle rounded-sm border border-border bg-card/70 p-8 hover:border-gold/60"
+            className="sparkle rounded-xl border border-border bg-card/70 p-8 hover:border-gold/60"
           >
             <span className="font-display text-3xl text-gold">{s.n}</span>
             <h3 className="mt-4 text-xl">{s.t}</h3>
@@ -194,7 +219,7 @@ export function Inscricao({ isLogged, onLogin }: { isLogged: boolean; onLogin: (
       {isLogged ? (
         <LetterDesk />
       ) : (
-        <div className="mx-auto max-w-xl rounded-sm border border-gold/30 bg-card/60 p-10 text-center">
+        <div className="mx-auto max-w-xl rounded-xl border border-gold/30 bg-card/60 p-10 text-center">
           <p className="text-2xl text-gold">A coruja precisa saber quem você é.</p>
           <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
             Entre com o Discord para abrir sua carta e acompanhar toda a admissão pelo painel.

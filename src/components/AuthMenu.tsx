@@ -18,7 +18,7 @@ export function AuthMenu() {
     return (
       <button
         onClick={() => void a.signIn().catch(report)}
-        className="sparkle border border-gold/50 px-3 py-2 text-xs text-gold"
+        className="sparkle rounded-xl border border-gold/50 px-3 py-2 text-xs text-gold"
       >
         <LogIn className="mr-1 inline h-4 w-4" />
         Entrar
@@ -33,7 +33,7 @@ export function AuthMenu() {
       <button
         aria-label="Sair"
         onClick={() => void a.signOut().catch(report)}
-        className="p-2 text-gold"
+        className="rounded-xl p-2 text-gold hover:bg-gold/10"
       >
         <LogOut className="h-4 w-4" />
       </button>

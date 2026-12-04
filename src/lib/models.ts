@@ -44,6 +44,9 @@ export type SchoolClass = {
   type: "Aula" | "Prova" | "Evento";
   description: string;
   duration: number;
+  maxStudents: number | null;
+  registeredCount: number;
+  startsAt: string;
 };
 export type SchoolNotice = {
   id: string;

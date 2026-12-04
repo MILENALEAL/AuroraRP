@@ -356,3 +356,41 @@
 @media (prefers-reduced-motion: reduce) {
   .letter-appear, .dsp-letter, .dsp-flap, .dsp-seal, .owl-wing, .dsp[data-phase="flying"] .dsp-carrier { animation-duration: 0.01s !important; animation-delay: 0s !important; }
 }
+
+/* Aurora · refinamento dos componentes. Mantém a paleta, fontes e arte existentes. */
+:root { --radius: 0.9rem; color-scheme: dark; }
+.aurora-surface { box-shadow: 0 8px 30px -22px rgba(0,0,0,.65); }
+.aurora-management h2, .aurora-management h3 { line-height: 1.25; }
+.aurora-management :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
+  border-radius: .85rem;
+  min-height: 2.8rem;
+  padding: .75rem 1rem;
+  line-height: 1.5;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.aurora-management textarea { resize: vertical; }
+.aurora-management :is(input, select, textarea):focus-visible, .aurora-field:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 14%, transparent);
+}
+.aurora-management label > :is(input, select, textarea) { display: block; margin-top: .45rem; }
+.aurora-management button:not([class*="rounded"]), .aurora-management a[class*="border"] { border-radius: .75rem; }
+.aurora-management button:disabled { cursor: not-allowed; opacity: .55; }
+.aurora-action { display: block; width: 100%; padding: .8rem 1rem; border-radius: .85rem; background: var(--primary); color: var(--primary-foreground); font-size: .875rem; font-weight: 500; transition: opacity .2s; }
+.aurora-action:hover:not(:disabled) { opacity: .9; }
+.aurora-management form { min-width: 0; }
+.aurora-management form > h2 { padding-bottom: .45rem; }
+.aurora-management form > p { font-size: .875rem; line-height: 1.65; color: var(--muted-foreground); }
+.aurora-management form > label { font-size: .875rem; }
+.aurora-management .aurora-tabs { align-items: center; }
+@media (max-width: 600px) {
+  .aurora-management .aurora-tabs > :is(a,button) { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-management *, .aurora-surface * { transition-duration: .01ms !important; }
+}
+/* Mantém a aparência de papel, tinta e selo nas cartas; apenas suaviza os cantos. */
+.parchment { border-radius: 14px; }
+.ink-area { border-radius: 10px; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
