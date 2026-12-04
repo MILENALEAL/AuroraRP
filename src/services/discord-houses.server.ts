@@ -1,4 +1,3 @@
-import process from "node:process";
 import { createClient } from "@supabase/supabase-js";
 import { DISCORD_GUILD_ID, verifiedHouseSlugs } from "./academic-rules";
 const recent = new Map<string, number>();
@@ -8,10 +7,10 @@ export async function syncDiscordHouses(request: Request): Promise<Response> {
   if (request.method !== "POST") return reply({ error: "Método inválido" }, 405);
   const token = request.headers.get("Authorization")?.match(/^Bearer (.+)$/i)?.[1];
   if (!token) return reply({ error: "Sessão necessária" }, 401);
-  const url = process.env["SUPABASE_URL"],
-    key = process.env["SUPABASE_SECRET_KEY"] || process.env["SUPABASE_SERVICE_ROLE_KEY"],
-    bot = process.env["DISCORD_BOT_TOKEN"],
-    pub = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  const url = globalThis.process.env["SUPABASE_URL"],
+  key = globalThis.process.env["SUPABASE_SECRET_KEY"] || globalThis.process.env["SUPABASE_SERVICE_ROLE_KEY"],
+  bot = globalThis.process.env["DISCORD_BOT_TOKEN"],
+  pub = globalThis.process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key || !bot || !pub)
     return reply({ error: "Sincronização Discord ainda não configurada" }, 503);
   try {
