@@ -29,6 +29,7 @@ export function AccessGate({
         </div>
       </div>
     );
+  if (a.isBanned) return <BannedNotice />;
   if (!a.profile)
     return (
       <div className="p-12 text-center">
@@ -46,4 +47,28 @@ export function AccessGate({
       </div>
     );
   return <>{children}</>;
+}
+
+export function BannedNotice() {
+  const a = useAuth();
+  return (
+    <section className="mx-auto my-16 max-w-xl rounded-2xl border border-red-400/25 bg-card/80 p-8 space-y-4 text-center">
+      <p className="text-xs uppercase tracking-widest text-red-300">Acesso revogado</p>
+      <h1 className="text-3xl">Sua admissão está suspensa.</h1>
+      <p className="text-muted-foreground">
+        Sua conta foi banida do portal. Não é possível enviar outra carta ou acessar a escola
+        enquanto o banimento estiver ativo.
+      </p>
+      {a.banReason && (
+        <p className="whitespace-pre-wrap rounded-xl border border-border p-4">{a.banReason}</p>
+      )}
+      <p className="text-sm text-muted-foreground">
+        Caso queira contestar a decisão, entre em contato com a Staff pelo sistema de tickets do
+        Discord.
+      </p>
+      <button className={btnPrimary} onClick={() => void a.signOut().catch(report)}>
+        Sair
+      </button>
+    </section>
+  );
 }

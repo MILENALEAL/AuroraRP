@@ -28,7 +28,9 @@ export function AuthMenu() {
     <div className="flex items-center gap-2">
       <Link to="/painel-aluno" className="flex items-center gap-2 text-xs text-gold">
         {a.profile.avatar && <img src={a.profile.avatar} alt="" className="h-7 w-7 rounded-full" />}
-        <span className="max-w-24 truncate">{a.profile.displayName}</span>
+        <span className="max-w-24 truncate">
+          {a.isBanned ? "Conta banida" : a.profile.displayName}
+        </span>
       </Link>
       <button
         aria-label="Sair"

@@ -1,5 +1,6 @@
 // Cenário do castelo gerado por código: sem imagens externas, sempre igual no servidor e no navegador.
 // Silhueta original inspirada em castelos góticos escoceses (não é uma reprodução de nenhuma arte oficial).
+
 function rng(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -39,7 +40,7 @@ function ridge(seed: number, baseY: number, amp: number, fill: string, step = 32
   return `<path d="${d} L1640 ${WATER} Z" fill="${fill}"/>`;
 }
 
-//  castelo 
+// ───────── castelo ─────────
 let winN = 0;
 function win(x: number, y: number, w = 6, h = 10, arch = true) {
   const r = rng(winN++ * 977 + 13);

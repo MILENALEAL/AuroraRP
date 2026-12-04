@@ -14,6 +14,7 @@ export type AcademicRecord = {
   id: string;
   lesson_id: string;
   grade: string | null;
+  score: number | null;
   attendance: string | null;
 };
 export type PointEntry = { id: string; points: number; reason: string; created_at: string };
@@ -23,6 +24,7 @@ export type LessonAcademicRow = {
   name: string;
   attendance: string | null;
   grade: string | null;
+  score: number | null;
 };
 export type RecoveryTask = {
   id: string;
@@ -77,7 +79,7 @@ export const academic = {
     result(db().from("student_characters").update(values).eq("id", id).select("id").single()),
   async records(id: string) {
     const [records, points] = await Promise.all([
-      result(db().rpc("my_academic_results", { p_character: id })),
+      result(db().rpc("my_academic_results_v2", { p_character: id })),
       result(
         db()
           .from("house_point_entries")
@@ -102,10 +104,10 @@ export const academic = {
       }),
     ),
   resetHouse: (id: string) => result(db().rpc("reset_character_house", { p_character: id })),
-  year: (id: string, year: number) =>
-    result(db().rpc("update_character_year", { p_character: id, p_year: year })),
+  year: (id: string, year: number, reason: string) =>
+    result(db().rpc("confirm_school_year", { p_character: id, p_year: year, p_reason: reason })),
   lessonRoster: (lesson: string) =>
-    result(db().rpc("lesson_academic_roster", { p_lesson: lesson })) as Promise<
+    result(db().rpc("lesson_academic_roster_v2", { p_lesson: lesson })) as Promise<
       LessonAcademicRow[]
     >,
   attendance: (lesson: string, character: string, value: string) =>
@@ -116,9 +118,9 @@ export const academic = {
         p_attendance: value,
       }),
     ),
-  examGrade: (lesson: string, character: string, grade: string) =>
+  examGrade: (lesson: string, character: string, score: number) =>
     result(
-      db().rpc("record_exam_grade", { p_lesson: lesson, p_character: character, p_grade: grade }),
+      db().rpc("record_exam_score", { p_lesson: lesson, p_character: character, p_score: score }),
     ),
   myRecovery: (character: string) =>
     result(db().rpc("my_targeted_recovery", { p_character: character })) as Promise<RecoveryTask[]>,

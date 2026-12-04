@@ -5,6 +5,8 @@ import { academic } from "@/repositories/academic";
 import { schoolRepository } from "@/repositories/school";
 import { QueryState, report } from "@/lib/feedback";
 import { gradeNames } from "./AcademicDashboard";
+import { ProgressionEvidence, InternshipManagement } from "./AcademicCurriculum";
+import { curriculum } from "@/content/curriculum";
 import { toast } from "sonner";
 const field =
   "aurora-field w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-sm";
@@ -22,6 +24,7 @@ export function AcademicManagement({
   });
   const school = useQuery({ queryKey: ["school", uid], queryFn: schoolRepository.load });
   const [lessonId, setLessonId] = useState("");
+  const [progressCharacter, setProgressCharacter] = useState("");
   const roster = useQuery({
     queryKey: ["lesson-academic-roster", uid, lessonId],
     queryFn: () => academic.lessonRoster(lessonId),
@@ -188,28 +191,34 @@ export function AcademicManagement({
                     </div>
                     {chosen.type === "Prova" && (
                       <form
-                        key={`${row.character_id}-${row.grade}`}
+                        key={`${row.character_id}-${row.score}-${row.grade}`}
                         className="space-y-2"
                         onSubmit={submit((f) =>
-                          academic.examGrade(lessonId, row.character_id, str(f, "grade")),
+                          academic.examGrade(lessonId, row.character_id, Number(f.get("score"))),
                         )}
                       >
                         <label className="block text-sm">
                           Nota da prova
-                          <select
-                            name="grade"
+                          <input
+                            name="score"
+                            type="number"
+                            min={0}
+                            max={10}
+                            step={1}
                             className={field}
-                            defaultValue={row.grade ?? ""}
+                            defaultValue={row.score ?? ""}
                             required
                             disabled={!finished || busy}
-                          >
-                            <option value="">Selecionar nota</option>
-                            {Object.entries(gradeNames).map(([k, v]) => (
-                              <option key={k} value={k}>
-                                {k} — {v}
-                              </option>
-                            ))}
-                          </select>
+                          />
+                          {row.grade && (
+                            <span className="block text-xs text-gold mt-1">
+                              {row.score !== null ? `${row.score}/10 · ` : "Conceito anterior · "}
+                              {gradeNames[row.grade]}
+                            </span>
+                          )}
+                          <span className="block text-xs text-muted-foreground mt-1">
+                            10 O · 8–9 E · 6–7 A · 4–5 I · 2–3 D · 0–1 T
+                          </span>
                         </label>
                         <button className="aurora-action" disabled={!finished || busy}>
                           Salvar nota
@@ -251,6 +260,7 @@ export function AcademicManagement({
       )}
       {mode === "staff" && a.isStaff && (
         <>
+          <InternshipManagement students={students} />
           <form
             className={card}
             onSubmit={submit((f) =>
@@ -283,7 +293,7 @@ export function AcademicManagement({
                 className={field}
                 type="number"
                 min={1}
-                max={7}
+                max={4}
                 defaultValue={1}
                 required
               />
@@ -294,13 +304,49 @@ export function AcademicManagement({
           </form>
           <form
             className={card}
-            onSubmit={submit((f) => academic.year(str(f, "character"), Number(f.get("year"))))}
+            onSubmit={submit((f) =>
+              academic.year(str(f, "character"), Number(f.get("year")), str(f, "reason")),
+            )}
           >
             <h2 className="text-xl">Progressão acadêmica</h2>
-            {student()}
+            <p className="text-sm text-muted-foreground">
+              Confira o boletim, a frequência, as atividades e os requisitos das disciplinas antes
+              de confirmar a progressão. O avanço não é automático.
+            </p>
+            <div className="space-y-2 text-xs">
+              {curriculum.map((c) => (
+                <p key={c.year}>
+                  <strong className="text-gold">{c.year}º ano:</strong> {c.criteria}
+                </p>
+              ))}
+            </div>
+            <label className="block space-y-2 text-sm">
+              Personagem
+              <select
+                name="character"
+                className={field}
+                required
+                value={progressCharacter}
+                onChange={(e) => setProgressCharacter(e.target.value)}
+              >
+                <option value="">Selecionar</option>
+                {students.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} · {c.school_year}º ano
+                  </option>
+                ))}
+              </select>
+            </label>
+            {progressCharacter && (
+              <ProgressionEvidence key={progressCharacter} characterId={progressCharacter} />
+            )}
             <label className="block space-y-2 text-sm">
               Novo ano
-              <input className={field} name="year" type="number" min={1} max={7} required />
+              <input className={field} name="year" type="number" min={1} max={4} required />
+            </label>
+            <label className="block space-y-2 text-sm">
+              Justificativa e critérios conferidos
+              <textarea className={field} name="reason" required minLength={3} maxLength={4000} />
             </label>
             <button className="aurora-action" disabled={busy}>
               Atualizar ano

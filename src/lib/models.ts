@@ -45,6 +45,7 @@ export type SchoolClass = {
   description: string;
   duration: number;
   maxStudents: number | null;
+  examKind?: "regular" | "nom" | "niem" | null;
   registeredCount: number;
   startsAt: string;
 };

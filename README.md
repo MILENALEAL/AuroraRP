@@ -1,66 +1,26 @@
 # Aurora RP
 
-Portal oficial do Aurora RP, uma comunidade de roleplay ambientada no universo mágico.
+Portal oficial da comunidade de roleplay Aurora RP. https://aurorarp.org
 
-🌐 https://aurorarp.org
-
-## Funcionalidades
-
-- Autenticação pelo Discord
-- Sistema de whitelist e admissões
-- Gestão de personagens
-- Sincronização de casas pelo Discord
-- Painel estudantil
-- Gestão escolar e calendário de aulas
-- Inscrições, notas e frequência
-- Recuperação semanal
-- Taça das Casas
-- Painel administrativo
-
-## Tecnologias
-
-- React
-- TypeScript
-- Tailwind CSS
-- Vite
-- Nitro
-- Supabase / PostgreSQL
-- Discord API
-- Hostinger
-
-## Executar localmente
-
-Instalar as dependências:
+## Desenvolvimento
 
 ```bash
 npm ci
-```
-
-Configurar o arquivo `.env.local` utilizando o `.env.example` como referência.
-
-Iniciar o projeto:
-
-```bash
 npm run dev
 ```
+
+Configure `.env.local` a partir de `.env.example`. Não envie credenciais ao GitHub.
 
 ## Validação
 
 ```bash
 npm run typecheck
+npm run test
 npm run build
 ```
 
 ## Publicação
 
-O projeto está integrado ao GitHub e à Hostinger, com deploy automático pela branch `main`.
+React, TypeScript, Vite, TanStack Start, Nitro, Supabase e Discord. Deploy pela branch `main` na Hostinger. Preserve a pasta `.git`, `.env.local` e os brasões PNG locais ao atualizar por ZIP.
 
-As alterações no banco de dados são gerenciadas através das migrations disponíveis em `supabase/migrations`.
-
-## Segurança
-
-As credenciais privadas devem permanecer nas variáveis de ambiente e nunca ser enviadas ao repositório.
-
-## Projeto
-
-Aurora RP © 2026 — Todos os direitos reservados ao projeto.
+As migrations em `supabase/` são mantidas em backup privado, fora do Git. Consulte `ATUALIZACAO-09-DIRETRIZES.md` para a versão atual.

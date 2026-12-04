@@ -2,12 +2,23 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AccessGate } from "@/components/AccessGate";
+import { ModerationPanel } from "@/components/ModerationPanel";
+import { TeacherDirectory } from "@/components/TeacherDirectory";
+import { moderation } from "@/repositories/moderation";
 import { AcademicManagement } from "@/components/AcademicManagement";
 import { admissionsRepository as repo } from "@/repositories";
 import { QueryState, report } from "@/lib/feedback";
 import { appLabel, type Application, type WorkApplication } from "@/lib/models";
 import { btnPrimary, btnOutline } from "@/lib/ui";
-import { ScrollText, ClipboardList, Shield, Users, GraduationCap } from "lucide-react";
+import {
+  ScrollText,
+  ClipboardList,
+  Shield,
+  Users,
+  GraduationCap,
+  Ban,
+  BookOpen,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 export const Route = createFileRoute("/staff")({
@@ -27,15 +38,16 @@ function Staff() {
   const q = useQuery({
     queryKey: ["staff", a.profile?.id],
     queryFn: async () => {
-      const [apps, work, grants, profiles, areas, registrations] = await Promise.all([
+      const [apps, work, grants, profiles, areas, registrations, bans] = await Promise.all([
         repo.listApplications(),
         repo.listWorkApplications(),
         repo.grants(),
         repo.profiles(),
         repo.areas(true),
         repo.teacherRegistrations(),
+        moderation.bans(),
       ]);
-      return { apps, work, grants, profiles, areas, registrations };
+      return { apps, work, grants, profiles, areas, registrations, bans };
     },
   });
   const [view, setView] = useState("letters");
@@ -65,6 +77,11 @@ function Staff() {
       <QueryState loading={q.isPending} error={q.error}>
         {null}
       </QueryState>
+    );
+  const banned = (user: string) =>
+    d.bans.some(
+      (b) =>
+        !b.revoked_at && d.profiles.some((p) => p.id === user && p.discord_id === b.discord_id),
     );
   const app = d.apps.find((x) => x.id === selected);
   const job = d.work.find((x) => x.id === selectedWork);
@@ -101,7 +118,10 @@ function Staff() {
             "Entrevistas",
             d.apps.filter((x) => x.status === "approved" || x.status === "interview").length,
           ],
-          ["Admissões", d.apps.filter((x) => x.status === "admitted").length],
+          [
+            "Admissões",
+            d.apps.filter((x) => x.status === "admitted" && !banned(x.applicant_id)).length,
+          ],
         ].map(([label, count]) => (
           <div key={label} className={panel}>
             <p className="text-xs uppercase text-muted-foreground">{label}</p>
@@ -116,6 +136,8 @@ function Staff() {
             ["work", "Trabalhe Conosco", ClipboardList],
             ["roles", "Cargos", Shield],
             ["characters", "Personagens", Users],
+            ["teachers", "Professores", BookOpen],
+            ["moderation", "Moderação", Ban],
           ] as const
         ).map(([id, label, Icon]) => (
           <button
@@ -163,6 +185,8 @@ function Staff() {
           </select>
         </div>
       )}
+      {view === "moderation" && <ModerationPanel />}
+      {view === "teachers" && <TeacherDirectory />}
       {view === "characters" && <AcademicManagement mode="staff" />}
       {view === "letters" && (
         <div className={panel}>
@@ -183,7 +207,7 @@ function Staff() {
                 </p>
               </div>
               <span className="rounded-full border border-gold/20 bg-gold/5 px-3 py-1 text-xs text-gold">
-                {appLabel[x.status]}
+                {banned(x.applicant_id) ? "WL revogada · Banido" : appLabel[x.status]}
               </span>
             </button>
           ))}
@@ -319,7 +343,11 @@ function Staff() {
           {app.staff_response && (
             <p className="text-muted-foreground">Resposta anterior: {app.staff_response}</p>
           )}
-          {self(app.applicant_id) ? (
+          {banned(app.applicant_id) ? (
+            <p className="text-red-300">
+              Conta banida. Whitelist revogada enquanto a punição estiver ativa.
+            </p>
+          ) : self(app.applicant_id) ? (
             <p className="text-muted-foreground">
               Outro membro da Staff deve avaliar sua inscrição.
             </p>

@@ -15,6 +15,7 @@ import { schoolRepository } from "@/repositories/school";
 import { QueryState, report } from "@/lib/feedback";
 import { HouseCrest } from "./HouseCrest";
 import { SchoolCalendar } from "./SchoolCalendar";
+import { StudentCurriculum } from "./AcademicCurriculum";
 import { StudentRecovery } from "./WeeklyRecovery";
 import { toast } from "sonner";
 import { schoolDate } from "@/services/schedule";
@@ -56,7 +57,8 @@ export const gradeNames: Record<string, string> = {
   O: "Ótimo",
   E: "Excede Expectativas",
   A: "Aceitável",
-  P: "Péssimo",
+  I: "Insatisfatório",
+  P: "Insatisfatório (legado)",
   D: "Deplorável",
   T: "Trasgo",
 };
@@ -269,9 +271,14 @@ export function AcademicDashboard({
           )}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {[
-              ["Pontos da Casa", r ? String(r.points.reduce((n, x) => n + x.points, 0)) : "—"],
+              ["Meus pontos", r ? String(r.points.reduce((n, x) => n + x.points, 0)) : "—"],
               ["Presença", attendance !== null ? `${attendance}%` : "—"],
-              ["Última nota", r?.records.find((x) => x.grade)?.grade ?? "—"],
+              [
+                "Última nota",
+                r?.records.find((x) => x.grade)?.score ??
+                  r?.records.find((x) => x.grade)?.grade ??
+                  "—",
+              ],
             ].map(([label, value]) => (
               <div key={label} className={card}>
                 <p className="text-xs text-gold">{label}</p>
@@ -346,16 +353,27 @@ export function AcademicDashboard({
         </div>
       )}
       {tab === "subjects" && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {d.subjects
-            .filter((s) => s.is_active)
-            .map((s) => (
-              <article key={s.id} className={card}>
-                <h3>{s.name}</h3>
-                <p className="text-gold">{s.professor}</p>
-                <p>{s.description}</p>
-              </article>
-            ))}
+        <div className="space-y-4">
+          {c && (
+            <StudentCurriculum
+              key={c.id}
+              character={c}
+              records={r?.records ?? []}
+              classes={d.classes}
+            />
+          )}
+          <h3 className="text-xl">Disciplinas cadastradas</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {d.subjects
+              .filter((s) => s.is_active)
+              .map((s) => (
+                <article key={s.id} className={card}>
+                  <h3>{s.name}</h3>
+                  <p className="text-gold">{s.professor}</p>
+                  <p>{s.description}</p>
+                </article>
+              ))}
+          </div>
         </div>
       )}
       {tab === "teachers" && (
@@ -415,7 +433,16 @@ export function AcademicDashboard({
                 {d.classes.find((l) => l.id === x.lesson_id)?.title ||
                   d.classes.find((l) => l.id === x.lesson_id)?.subject ||
                   "Prova"}{" "}
-                · {gradeNames[x.grade!]}
+                ·{" "}
+                {x.score !== null && x.score !== undefined
+                  ? `${x.score}/10 · `
+                  : "Conceito anterior · "}
+                {gradeNames[x.grade!]}{" "}
+                {d.classes.find((l) => l.id === x.lesson_id)?.examKind === "nom"
+                  ? " · N.O.M.s"
+                  : d.classes.find((l) => l.id === x.lesson_id)?.examKind === "niem"
+                    ? " · N.I.E.M.s"
+                    : ""}
               </div>
             ))}
           <h4 className="mt-6 text-gold">Frequência por aula</h4>

@@ -54,8 +54,11 @@ export const schoolRepository = {
         description: l.description,
         duration: l.duration_minutes,
         maxStudents: l.max_students ?? null,
-        registeredCount: (counts as { lesson_id: string; total: number }[]).find((x) => x.lesson_id === l.id)?.total ?? 0,
+        registeredCount:
+          (counts as { lesson_id: string; total: number }[]).find((x) => x.lesson_id === l.id)
+            ?.total ?? 0,
         startsAt: l.starts_at,
+        examKind: l.exam_kind ?? null,
       };
     });
     const nn: SchoolNotice[] = notices.map((n) => ({
@@ -69,12 +72,23 @@ export const schoolRepository = {
     return { subjects: ss, classes, notices: nn, teachers };
   },
   registrations: async (characterId: string) => {
-    const rows = await result(db().from("lesson_registrations").select("lesson_id").eq("character_id", characterId));
+    const rows = await result(
+      db().from("lesson_registrations").select("lesson_id").eq("character_id", characterId),
+    );
     return (rows ?? []).map((row) => row.lesson_id as string);
   },
   setRegistration: (lessonId: string, characterId: string, join: boolean) =>
-    result(db().rpc("set_lesson_registration", { p_lesson: lessonId, p_character: characterId, p_join: join })),
-  roster: (lessonId: string) => result(db().rpc("lesson_registration_roster", { p_lesson: lessonId })) as Promise<{ character_id: string; name: string }[]>,
+    result(
+      db().rpc("set_lesson_registration", {
+        p_lesson: lessonId,
+        p_character: characterId,
+        p_join: join,
+      }),
+    ),
+  roster: (lessonId: string) =>
+    result(db().rpc("lesson_registration_roster", { p_lesson: lessonId })) as Promise<
+      { character_id: string; name: string }[]
+    >,
   createSubject: (name: string, description: string) =>
     result(db().from("subjects").insert({ name, description })),
   updateSubject: (id: string, name: string, description: string) =>

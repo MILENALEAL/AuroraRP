@@ -8,9 +8,11 @@ export async function syncDiscordHouses(request: Request): Promise<Response> {
   const token = request.headers.get("Authorization")?.match(/^Bearer (.+)$/i)?.[1];
   if (!token) return reply({ error: "Sessão necessária" }, 401);
   const url = globalThis.process.env["SUPABASE_URL"],
-  key = globalThis.process.env["SUPABASE_SECRET_KEY"] || globalThis.process.env["SUPABASE_SERVICE_ROLE_KEY"],
-  bot = globalThis.process.env["DISCORD_BOT_TOKEN"],
-  pub = globalThis.process.env["SUPABASE_PUBLISHABLE_KEY"];
+    key =
+      globalThis.process.env["SUPABASE_SECRET_KEY"] ||
+      globalThis.process.env["SUPABASE_SERVICE_ROLE_KEY"],
+    bot = globalThis.process.env["DISCORD_BOT_TOKEN"],
+    pub = globalThis.process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key || !bot || !pub)
     return reply({ error: "Sincronização Discord ainda não configurada" }, 503);
   try {

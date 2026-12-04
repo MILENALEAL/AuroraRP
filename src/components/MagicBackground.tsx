@@ -1,3 +1,4 @@
+// Fixed decorative layer: dark grain, purple mist, constellations and astrolabe rings.
 const CONSTELLATIONS: [number, number][][] = [
   [[60, 120], [140, 180], [210, 150], [300, 230], [260, 320]],
   [[1720, 160], [1650, 250], [1700, 340], [1600, 420], [1690, 500]],

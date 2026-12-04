@@ -237,6 +237,7 @@ export function SchoolManagement() {
               repo.saveLesson(
                 {
                   type: str(f, "type"),
+                  exam_kind: str(f, "type") === "prova" ? str(f, "exam_kind") || "regular" : null,
                   subject_id: str(f, "subject") || null,
                   teacher_id: professors.find((p) => p.id === str(f, "teacher"))?.user_id ?? null,
                   teacher_character_id: str(f, "teacher") || null,
@@ -285,6 +286,19 @@ export function SchoolManagement() {
                 <option value="evento">Evento</option>
               </select>
             </Label>
+            {lessonType === "prova" && (
+              <Label name="Categoria da prova">
+                <select
+                  name="exam_kind"
+                  className={field}
+                  defaultValue={lesson?.examKind ?? "regular"}
+                >
+                  <option value="regular">Prova regular</option>
+                  <option value="nom">N.O.M.s</option>
+                  <option value="niem">N.I.E.M.s</option>
+                </select>
+              </Label>
+            )}
             <Label name="Disciplina">
               <select
                 className={field}

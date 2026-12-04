@@ -198,6 +198,11 @@ export function SchoolCalendar({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="rounded-full border border-gold/20 bg-gold/10 px-3 py-1 text-xs font-medium text-gold">
                           {event.type}
+                          {event.examKind === "nom"
+                            ? " · N.O.M.s"
+                            : event.examKind === "niem"
+                              ? " · N.I.E.M.s"
+                              : ""}
                         </span>
                         <span className="flex items-center gap-2 text-sm text-gold">
                           <Clock className="h-4 w-4" />

@@ -73,7 +73,8 @@ export const admissionsRepository = {
   grants: () => result(db().from("role_grants").select("*").order("created_at")),
   teacherRegistrations: () =>
     result(db().from("teacher_characters").select("id,discord_id,name").order("name")),
-  profiles: () => result(db().from("profiles").select("id,display_name,discord_username")),
+  profiles: () =>
+    result(db().from("profiles").select("id,display_name,discord_username,discord_id")),
   grant: (discord_id: string, role: "staff" | "professor", name: string) =>
     role === "professor"
       ? result(db().rpc("register_teacher", { p_discord_id: discord_id, p_name: name }))

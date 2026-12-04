@@ -36,4 +36,5 @@ dist-ssr
 .env.*
 !.env.example
 
+# SQL privado (manter backup local)
 supabase/

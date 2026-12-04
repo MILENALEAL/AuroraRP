@@ -19,6 +19,8 @@ type AuthState = {
   isStaff: boolean;
   isFounder: boolean;
   isProfessor: boolean;
+  isBanned: boolean;
+  banReason: string | null;
   error: string;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -34,6 +36,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     roles: Role[];
     founder: boolean;
   } | null>(null);
+  const [restriction, setRestriction] = useState<{
+    uid: string;
+    reason: string | null;
+    professor: boolean;
+  } | null>(null);
+  const [restrictionError, setRestrictionError] = useState("");
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
@@ -105,8 +113,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [uid, version, qc]);
+  useEffect(() => {
+    setRestriction(null);
+    setRestrictionError("");
+    if (!uid || !ready) return;
+    let active = true;
+    const check = async () => {
+      try {
+        const [b, p] = await Promise.all([
+          getSupabase().rpc("my_site_ban"),
+          getSupabase().rpc("is_professor"),
+        ]);
+        if (b.error || p.error) throw new Error(b.error?.message ?? p.error?.message);
+        if (active) {
+          setRestriction({
+            uid,
+            reason: typeof b.data === "string" ? b.data : null,
+            professor: p.data === true,
+          });
+          setRestrictionError("");
+        }
+      } catch (e) {
+        if (active) {
+          setRestriction(null);
+          setRestrictionError(String(e));
+        }
+      }
+    };
+    void check();
+    const timer = window.setInterval(() => void check(), 15000);
+    const onFocus = () => void check();
+    window.addEventListener("focus", onFocus);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [uid, version, ready]);
   const profile = synced?.profile.id === uid ? (synced?.profile ?? null) : null;
-  const roles = profile ? (synced?.roles ?? []) : [];
+  const currentRestriction = restriction?.uid === uid ? restriction : null;
+  const banReason = currentRestriction?.reason ?? null;
+  const isBanned = banReason !== null;
+  const roles =
+    profile && currentRestriction && !isBanned
+      ? (synced?.roles ?? []).filter((role) => role !== "professor" || currentRestriction.professor)
+      : [];
   const signIn = async () => {
     const { error } = await getSupabase().auth.signInWithOAuth({
       provider: "discord",
@@ -122,14 +173,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider
       value={{
-        loading: boot || !ready || Boolean(uid && !profile && !error && !configError),
+        loading:
+          boot ||
+          !ready ||
+          Boolean(uid && !profile && !error && !configError) ||
+          Boolean(uid && !currentRestriction && !restrictionError),
         session,
         profile,
         roles,
         isStaff: roles.includes("staff"),
-        isFounder: !!profile && synced?.founder === true,
+        isFounder: !!profile && !isBanned && synced?.founder === true,
         isProfessor: roles.includes("professor"),
-        error: configError || error,
+        isBanned,
+        banReason,
+        error: configError || error || restrictionError,
         signIn,
         signOut,
         refresh: () => setVersion((v) => v + 1),

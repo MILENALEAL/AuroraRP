@@ -7,7 +7,6 @@ function safe(value: string | undefined, protocol = "https:") {
     return "";
   }
 }
-
 export const links = {
   discord: safe(import.meta.env["VITE_DISCORD_INVITE"]),
   instagram: safe(import.meta.env["VITE_INSTAGRAM_URL"]),
