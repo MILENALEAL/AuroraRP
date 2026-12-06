@@ -12,8 +12,8 @@ const field =
   "aurora-field w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-sm";
 const card = "aurora-surface space-y-4 rounded-2xl border border-border bg-card/80 p-6";
 export function AcademicManagement({
-  mode = "teaching",
-}: { mode?: "teaching" | "attendance" | "staff" } = {}) {
+  mode,
+}: { mode: "attendance" | "staff" }) {
   const a = useAuth(),
     uid = a.profile!.id,
     qc = useQueryClient();
@@ -230,32 +230,6 @@ export function AcademicManagement({
               </QueryState>
             )}
           </section>
-        </>
-      )}
-      {mode === "teaching" && (
-        <>
-          <form
-            className={card}
-            onSubmit={submit((f) => {
-              if (!confirm("Registrar esta alteração de pontos?"))
-                return Promise.reject(new Error("Operação cancelada"));
-              return academic.award(str(f, "character"), Number(f.get("points")), str(f, "reason"));
-            })}
-          >
-            <h2 className="text-xl">Pontos das casas</h2>
-            {student(true)}
-            <label className="block space-y-2 text-sm">
-              Pontos (negativo para retirar)
-              <input className={field} name="points" type="number" min={-100} max={100} required />
-            </label>
-            <label className="block space-y-2 text-sm">
-              Motivo
-              <textarea className={field} name="reason" required minLength={2} maxLength={500} />
-            </label>
-            <button disabled={busy} className="aurora-action">
-              Registrar pontos
-            </button>
-          </form>
         </>
       )}
       {mode === "staff" && a.isStaff && (

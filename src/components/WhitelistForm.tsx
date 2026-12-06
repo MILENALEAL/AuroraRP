@@ -1,3 +1,4 @@
+import { useCastleAccess } from "@/hooks/use-castle-access";
 import { OriginRitual, OriginTags } from "./OriginRitual";
 import { useEffect, useState, type ReactNode } from "react";
 import { Check, Clock3, Copy, Feather, LogIn, ScrollText, XCircle } from "lucide-react";
@@ -329,6 +330,7 @@ export function LetterStatus({
   app: Application;
   onWriteNew?: (() => void) | undefined;
 }) {
+  const castle = useCastleAccess();
   const st = STATUS[app.status];
   const Icon = st.icon;
   return (
@@ -378,7 +380,7 @@ export function LetterStatus({
       {app.status === "admitted" && (
         <div className="mt-8 rounded-xl border border-green-800/30 bg-green-950/10 p-5">
           <p className="text-sm text-green-800">Sua casa será definida dentro do jogo.</p>
-          {links.game ? (
+          {links.game && castle.allowed ? (
             <a
               href={links.game}
               className="mt-5 block border border-green-800/40 p-3 text-center text-green-800"
@@ -386,7 +388,15 @@ export function LetterStatus({
               Conectar ao servidor
             </a>
           ) : (
-            <p className="mt-3 text-sm">O acesso ao jogo será disponibilizado em breve.</p>
+            <p className="mt-3 text-sm">
+              {!links.game
+                ? "O acesso ao jogo será disponibilizado em breve."
+                : castle.checking
+                  ? "Verificando cargo Aluno no Discord…"
+                  : castle.failed
+                    ? "Não foi possível verificar o cargo Aluno. Tente atualizar a página."
+                    : "Aguardando o cargo Aluno no Discord. Procure a Staff se necessário."}
+            </p>
           )}
         </div>
       )}

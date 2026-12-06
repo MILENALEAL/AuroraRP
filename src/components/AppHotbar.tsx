@@ -3,20 +3,10 @@ import { useAuth } from "@/lib/auth";
 import { AuthMenu } from "./AuthMenu";
 import { links } from "@/lib/links";
 import { GraduationCap, Shield, Castle } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { admissionsRepository } from "@/repositories";
+import { useCastleAccess } from "@/hooks/use-castle-access";
 export function AppHotbar() {
   const a = useAuth();
-  const applications = useQuery({
-    queryKey: ["my-apps", a.profile?.id],
-    queryFn: () => admissionsRepository.listMyApplications(a.profile!.id),
-    enabled: !!a.profile && !a.isBanned && !a.loading && !a.error,
-  });
-  const admitted =
-    !a.isBanned &&
-    !a.loading &&
-    !a.error &&
-    applications.data?.some((app) => app.status === "admitted");
+  const { allowed } = useCastleAccess();
   return (
     <header className="sticky top-0 z-40 border-b border-border/50 bg-background/90 backdrop-blur-md">
       <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
@@ -65,7 +55,7 @@ export function AppHotbar() {
               STAFF
             </Link>
           )}
-          {admitted && links.game && (
+          {allowed && links.game && (
             <a
               href={links.game}
               className="ml-2 inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-sm font-medium text-background transition-all hover:brightness-110"

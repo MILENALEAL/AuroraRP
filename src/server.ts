@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { discordAdmissions } from "./services/discord-admissions.server";
 import { syncDiscordOrigins } from "./services/discord-origins.server";
 import { syncDiscordHouses } from "./services/discord-houses.server";
 
@@ -47,6 +48,10 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (
+        ["/api/discord-admissions", "/api/discord-student"].includes(new URL(request.url).pathname)
+      )
+        return discordAdmissions(request);
       if (new URL(request.url).pathname === "/api/discord-origins")
         return syncDiscordOrigins(request);
       if (new URL(request.url).pathname === "/api/discord-houses")

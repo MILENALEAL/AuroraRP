@@ -1,3 +1,4 @@
+import { discordAdmissions } from "@/repositories/discord-admissions";
 import { OriginTags } from "@/components/OriginRitual";
 import { effectiveAdmissionStatus, matchesStatus } from "@/lib/admission-filters";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -6,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AccessGate } from "@/components/AccessGate";
 import { ModerationPanel } from "@/components/ModerationPanel";
 import { TeacherDirectory } from "@/components/TeacherDirectory";
+import { SubjectManagement } from "@/components/SubjectManagement";
 import { moderation } from "@/repositories/moderation";
 import { AcademicManagement } from "@/components/AcademicManagement";
 import { admissionsRepository as repo } from "@/repositories";
@@ -61,13 +63,24 @@ function Staff() {
   const [response, setResponse] = useState("");
   const [busy, setBusy] = useState(false);
   const d = q.data;
-  const act = async (fn: () => Promise<unknown>, confirm?: string) => {
+  const act = async (fn: () => Promise<unknown>, confirm?: string, syncId?: string) => {
     if (busy || (confirm && !window.confirm(confirm))) return;
     setBusy(true);
     try {
       await fn();
       await qc.invalidateQueries();
-      toast.success("Alteração salva.");
+      if (syncId) {
+        try {
+          await discordAdmissions.sync(syncId);
+          toast.success("Alteração salva e cargos sincronizados no Discord.");
+        } catch (e) {
+          toast.warning(
+            `Decisão salva no banco. Discord: ${e instanceof Error ? e.message : String(e)} Use Sincronizar cargos do Discord para tentar novamente.`,
+          );
+        }
+      } else {
+        toast.success("Alteração salva.");
+      }
       setResponse("");
     } catch (e) {
       report(e);
@@ -162,6 +175,7 @@ function Staff() {
             ["roles", "Cargos", Shield],
             ["characters", "Personagens", Users],
             ["teachers", "Professores", BookOpen],
+            ["subjects", "Disciplinas", GraduationCap],
             ["moderation", "Moderação", Ban],
           ] as const
         ).map(([id, label, Icon]) => (
@@ -237,6 +251,7 @@ function Staff() {
       )}
       {view === "moderation" && <ModerationPanel />}
       {view === "teachers" && <TeacherDirectory />}
+      {view === "subjects" && <SubjectManagement />}
       {view === "characters" && <AcademicManagement mode="staff" />}
       {view === "letters" && (
         <div className={panel}>
@@ -423,7 +438,9 @@ function Staff() {
                     <button
                       disabled={busy}
                       className={btnPrimary}
-                      onClick={() => void act(() => repo.review(app.id, "approved", response))}
+                      onClick={() =>
+                        void act(() => repo.review(app.id, "approved", response), undefined, app.id)
+                      }
                     >
                       Aprovar carta
                     </button>
@@ -441,6 +458,7 @@ function Staff() {
                         void act(
                           () => repo.finish(app.id, true, response),
                           "Aprovar definitivamente esta admissão?",
+                          app.id,
                         )
                       }
                     >
@@ -457,6 +475,7 @@ function Staff() {
                             ? repo.finish(app.id, false, response)
                             : repo.review(app.id, "rejected", response),
                         "Reprovar esta inscrição?",
+                        app.id,
                       )
                     }
                   >
@@ -465,6 +484,21 @@ function Staff() {
                 </div>
               </>
             )
+          )}
+          {!banned(app.applicant_id) && app.status !== "pending" && (
+            <div className="mt-4 border-t border-border pt-4">
+              <button
+                disabled={busy}
+                className={btnOutline}
+                onClick={() => void act(() => discordAdmissions.sync(app.id))}
+              >
+                Sincronizar cargos do Discord
+              </button>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Use também para cartas já avaliadas antes desta atualização. Não altera a decisão da
+                WL.
+              </p>
+            </div>
           )}
         </Modal>
       )}

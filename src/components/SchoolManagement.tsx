@@ -9,14 +9,12 @@ import { SchoolCalendar } from "./SchoolCalendar";
 import { AcademicManagement } from "./AcademicManagement";
 import { RecoveryManagement } from "./WeeklyRecovery";
 import { btnPrimary, btnOutline } from "@/lib/ui";
-import type { LessonPlan, SchoolClass, SchoolSubject, SchoolNotice } from "@/lib/models";
+import type { LessonPlan, SchoolClass, SchoolNotice } from "@/lib/models";
 import {
   CalendarDays,
   CalendarPlus,
-  BookOpen,
   ScrollText,
   NotebookPen,
-  GraduationCap,
   ClipboardCheck,
   FileText,
 } from "lucide-react";
@@ -51,7 +49,6 @@ export function SchoolManagement() {
   const [lessonSubject, setLessonSubject] = useState("");
   const [lessonTeacher, setLessonTeacher] = useState("");
   const [lessonType, setLessonType] = useState("aula");
-  const [subject, setSubject] = useState<SchoolSubject | null>(null);
   const [notice, setNotice] = useState<SchoolNotice | null>(null);
   const [plan, setPlan] = useState<LessonPlan | null>(null);
   const [formKey, setFormKey] = useState(0);
@@ -72,7 +69,6 @@ export function SchoolManagement() {
         setLessonSubject("");
         setLessonTeacher("");
         setLessonType("aula");
-        setSubject(null);
         setNotice(null);
         setPlan(null);
         setFormKey((k) => k + 1);
@@ -95,12 +91,10 @@ export function SchoolManagement() {
   const tabs = [
     ["calendar", "Cronograma", CalendarDays],
     ["lesson", "Marcar aula", CalendarPlus],
-    ["subjects", "Disciplinas", BookOpen],
     ["wall", "Mural", ScrollText],
     ["plans", "Planejamento de aulas", NotebookPen],
     ["attendance", "Chamada e provas", ClipboardCheck],
     ["recovery", "Recuperação", FileText],
-    ["academic", "Vida acadêmica", GraduationCap],
   ] as const;
   if (!d || q.error)
     return (
@@ -131,24 +125,21 @@ export function SchoolManagement() {
         <p className="text-xs uppercase tracking-widest text-gold">Escola</p>
         <h1 className="mt-2 text-3xl md:text-4xl">Gestão Escolar</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Organize aulas, disciplinas, comunicados e seus planejamentos.
+          Organize aulas, comunicados e seus planejamentos.
         </p>
       </header>
       <div className="aurora-tabs flex flex-wrap gap-2 rounded-2xl border border-border bg-card/50 p-2">
-        {tabs
-          .filter(([id]) => id !== "subjects" || a.isStaff)
-          .map(([id, label, Icon]) => (
-            <button
-              key={id}
-              onClick={() => setTab(id)}
-              aria-pressed={tab === id}
-              className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${tab === id ? "bg-gold/10 text-gold ring-1 ring-gold/30" : "text-muted-foreground hover:bg-gold/5 hover:text-foreground"}`}
-            >
-              <Icon className="h-4 w-4" /> {label}
-            </button>
-          ))}
+        {tabs.map(([id, label, Icon]) => (
+          <button
+            key={id}
+            onClick={() => setTab(id)}
+            aria-pressed={tab === id}
+            className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${tab === id ? "bg-gold/10 text-gold ring-1 ring-gold/30" : "text-muted-foreground hover:bg-gold/5 hover:text-foreground"}`}
+          >
+            <Icon className="h-4 w-4" /> {label}
+          </button>
+        ))}
       </div>
-      {tab === "academic" && <AcademicManagement />}
       {tab === "attendance" && <AcademicManagement mode="attendance" />}
       {tab === "recovery" && <RecoveryManagement />}
       {tab === "calendar" && (
@@ -429,113 +420,6 @@ export function SchoolManagement() {
             </button>
           )}
         </form>
-      )}
-      {tab === "subjects" && a.isStaff && (
-        <div className="space-y-4">
-          <form
-            key={`subject-${subject?.id}-${formKey}`}
-            className={`${panel} space-y-4`}
-            onSubmit={(e) =>
-              submit(e, (f) =>
-                subject
-                  ? repo.updateSubject(subject.id, str(f, "name"), str(f, "description"))
-                  : repo.createSubject(str(f, "name"), str(f, "description")),
-              )
-            }
-          >
-            <h2 className="text-2xl text-gold">
-              {subject ? "Editar disciplina" : "Nova disciplina"}
-            </h2>
-            <Label name="Nome">
-              <input
-                name="name"
-                required
-                minLength={2}
-                maxLength={120}
-                className={field}
-                defaultValue={subject?.name}
-              />
-            </Label>
-            <Label name="Descrição">
-              <textarea
-                name="description"
-                maxLength={2000}
-                className={field}
-                defaultValue={subject?.description}
-              />
-            </Label>
-            <button disabled={busy} className={btnPrimary}>
-              Salvar disciplina
-            </button>
-            {subject && (
-              <button type="button" onClick={() => setSubject(null)} className={btnOutline}>
-                Cancelar
-              </button>
-            )}
-          </form>
-          {d.subjects.map((s) => (
-            <article key={s.id} className={panel}>
-              <h3 className="text-xl text-gold">{s.name}</h3>
-              <p className="text-sm text-muted-foreground">{s.description}</p>
-              <p className="my-3 text-sm">{s.professor}</p>
-              {(a.isStaff || s.created_by === uid || s.teacherIds.includes(uid)) && (
-                <button className="mr-3 text-gold" onClick={() => setSubject(s)}>
-                  Editar
-                </button>
-              )}
-              {a.isStaff && (
-                <>
-                  <button
-                    disabled={busy}
-                    className="rounded-lg px-3 py-2 text-sm text-red-300 hover:bg-red-500/10"
-                    onClick={() => del(() => repo.deleteSubject(s.id))}
-                  >
-                    Excluir
-                  </button>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {s.teacherCharacterIds.map((id) => (
-                      <button
-                        key={id}
-                        disabled={busy}
-                        onClick={() => del(() => repo.unlinkTeacher(s.id, id))}
-                        className="rounded-xl border border-border p-2 text-xs"
-                      >
-                        {d.teachers.find((p) => p.id === id)?.name ?? "Personagem anterior"} ×
-                      </button>
-                    ))}
-                  </div>
-                  <form
-                    className="mt-3 flex flex-wrap gap-2"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const id = String(new FormData(e.currentTarget).get("teacher"));
-                      const teacher = professors.find((p) => p.id === id);
-                      if (teacher)
-                        void act(() => repo.linkTeacher(s.id, teacher.user_id, teacher.id));
-                    }}
-                  >
-                    <select required name="teacher" className={`${field} max-w-xs`}>
-                      <option value="">Vincular professor</option>
-                      {professors
-                        .filter((p) => !s.teacherCharacterIds.includes(p.id))
-                        .map((p) => (
-                          <option key={p.id} value={p.id}>
-                            {p.name}
-                          </option>
-                        ))}
-                    </select>
-                    <button disabled={busy} className={btnOutline}>
-                      Vincular
-                    </button>
-                  </form>
-                </>
-              )}
-            </article>
-          ))}
-          {!d.subjects.length && (
-            <p className="text-muted-foreground">Nenhuma disciplina cadastrada.</p>
-          )}
-        </div>
       )}
       {tab === "wall" && (
         <div className="space-y-4">

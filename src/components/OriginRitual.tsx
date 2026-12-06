@@ -161,7 +161,7 @@ export function OriginRitual({ onReady }: { onReady: (blood: string, trait: stri
         <CelestialSeal active={busy || reveal} />
         <h2 className="text-3xl text-gold md:text-4xl">
           {step === "blood"
-            ? "O céu guarda o início da sua história."
+            ? "Aqui se inicia a sua história."
             : step === "trait"
               ? "O sangue revelou seu primeiro segredo."
               : "Seu destino foi revelado."}
