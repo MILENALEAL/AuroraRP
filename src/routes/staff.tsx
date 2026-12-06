@@ -1,3 +1,5 @@
+import { OriginTags } from "@/components/OriginRitual";
+import { effectiveAdmissionStatus, matchesStatus } from "@/lib/admission-filters";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -37,6 +39,7 @@ function Staff() {
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ["staff", a.profile?.id],
+    refetchInterval: 15000,
     queryFn: async () => {
       const [apps, work, grants, profiles, areas, registrations, bans] = await Promise.all([
         repo.listApplications(),
@@ -89,14 +92,16 @@ function Staff() {
   const matches = (text: string) => text.toLowerCase().includes(search.toLowerCase().trim());
   const filtered = d.apps.filter(
     (x) =>
-      (filter === "all" || x.status === filter) &&
-      matches(`${x.character_name} ${x.real_name} ${x.discord_username}`),
+      matchesStatus(filter, effectiveAdmissionStatus(x.status, banned(x.applicant_id))) &&
+      matches(
+        `${x.character_name} ${x.real_name} ${x.discord_username} ${person(x.applicant_id)?.discord_id ?? ""}`,
+      ),
   );
   const jobFiltered = d.work.filter(
     (x) =>
-      (filter === "all" || x.status === filter) &&
+      matchesStatus(filter, x.status) &&
       matches(
-        `${person(x.applicant_id)?.display_name ?? ""} ${person(x.applicant_id)?.discord_username ?? ""} ${d.areas.find((y) => y.id === x.area_id)?.title ?? ""}`,
+        `${person(x.applicant_id)?.display_name ?? ""} ${person(x.applicant_id)?.discord_username ?? ""} ${d.areas.find((y) => y.id === x.area_id)?.title ?? ""} ${person(x.applicant_id)?.discord_id ?? ""} ${x.answers["ID do Discord"] ?? ""}`,
       ),
   );
   const self = (id: string) => id === a.profile?.id && !a.isFounder;
@@ -112,21 +117,41 @@ function Staff() {
       </header>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
-          ["Cartas", d.apps.length],
-          ["Pendentes", d.apps.filter((x) => x.status === "pending").length],
+          ["Cartas", d.apps.length, "all"],
           [
-            "Entrevistas",
-            d.apps.filter((x) => x.status === "approved" || x.status === "interview").length,
+            "Pendentes",
+            d.apps.filter((x) => !banned(x.applicant_id) && x.status === "pending").length,
+            "pending",
+          ],
+          [
+            "Aguardando entrevista",
+            d.apps.filter(
+              (x) =>
+                !banned(x.applicant_id) && (x.status === "approved" || x.status === "interview"),
+            ).length,
+            "awaiting",
           ],
           [
             "Admissões",
             d.apps.filter((x) => x.status === "admitted" && !banned(x.applicant_id)).length,
+            "admitted",
           ],
-        ].map(([label, count]) => (
-          <div key={label} className={panel}>
+        ].map(([label, count, status]) => (
+          <button
+            type="button"
+            key={label}
+            onClick={() => {
+              setView("letters");
+              setFilter(String(status));
+              setSearch("");
+              setSelected(null);
+              setSelectedWork(null);
+            }}
+            className={`${panel} text-left transition hover:border-gold/50 ${view === "letters" && filter === status ? "ring-1 ring-gold/30" : ""}`}
+          >
             <p className="text-xs uppercase text-muted-foreground">{label}</p>
             <p className="mt-2 text-2xl text-gold">{count}</p>
-          </div>
+          </button>
         ))}
       </div>
       <div className="aurora-tabs flex flex-wrap gap-2 rounded-2xl border border-border bg-card/50 p-2">
@@ -171,18 +196,43 @@ function Staff() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <select className={field} value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="all">Todos os status</option>
-            {Object.entries(appLabel)
-              .filter(
+          <div className="flex flex-wrap items-center gap-2" aria-label="Filtrar status">
+            {[
+              ["all", "Todos os status"],
+              ...Object.entries(appLabel).filter(
                 ([k]) => view === "letters" || ["pending", "approved", "rejected"].includes(k),
-              )
-              .map(([k, v]) => (
-                <option key={k} value={k}>
-                  {view === "work" && k === "approved" ? "Aprovada" : v}
-                </option>
-              ))}
-          </select>
+              ),
+              ...(view === "letters"
+                ? [
+                    ["awaiting", "Aguardando entrevista"],
+                    ["banned", "Banidas"],
+                  ]
+                : []),
+            ].map(([k, v]) => {
+              const count =
+                view === "letters"
+                  ? d.apps.filter((x) =>
+                      matchesStatus(k!, effectiveAdmissionStatus(x.status, banned(x.applicant_id))),
+                    ).length
+                  : d.work.filter((x) => matchesStatus(k!, x.status)).length;
+              return (
+                <button
+                  type="button"
+                  key={k}
+                  aria-pressed={filter === k}
+                  onClick={() => {
+                    setFilter(k!);
+                    setSelected(null);
+                    setSelectedWork(null);
+                  }}
+                  className={`rounded-xl border px-3 py-2 text-xs ${filter === k ? "border-gold/60 bg-gold/15 text-gold" : "border-border text-muted-foreground hover:text-gold"}`}
+                >
+                  {view === "work" && k === "approved" ? "Aprovada" : v}{" "}
+                  <span className="opacity-65">{count}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
       {view === "moderation" && <ModerationPanel />}
@@ -202,6 +252,9 @@ function Staff() {
             >
               <div>
                 <p className="font-display text-lg">{x.character_name}</p>
+                <div className="my-1 text-gold">
+                  <OriginTags blood={x.magic_bloodline ?? null} trait={x.magic_trait ?? null} />
+                </div>
                 <p className="text-xs text-muted-foreground">
                   @{x.discord_username} · {new Date(x.created_at).toLocaleString("pt-BR")}
                 </p>
@@ -306,7 +359,7 @@ function Staff() {
                     ? d.registrations
                         .filter((r) => r.discord_id === g.discord_id)
                         .map((r) => r.name)
-                        .join(" · ")
+                        .join(" · ") || "Sem professor ativo"
                     : g.name}{" "}
                   · {g.discord_id} · {g.role}
                 </span>
@@ -331,7 +384,10 @@ function Staff() {
       )}
       {app && view === "letters" && (
         <Modal title={app.character_name} close={() => setSelected(null)}>
-          <p className="text-gold">{appLabel[app.status]}</p>
+          <p className="text-gold">
+            {banned(app.applicant_id) ? "WL revogada · Banido" : appLabel[app.status]}
+          </p>
+          <OriginTags blood={app.magic_bloodline ?? null} trait={app.magic_trait ?? null} />
           <p>
             Nome real: {app.real_name} · {app.real_age} anos
           </p>

@@ -162,6 +162,7 @@ export function TrabalheConosco() {
             ) : (
               <WorkForm
                 area={active}
+                discordId={a.profile?.discordId ?? ""}
                 sending={sending}
                 onSubmit={async (answers) => {
                   if (!a.profile || !areaId || sending) return;
@@ -189,9 +190,11 @@ function WorkForm({
   area,
   onSubmit,
   sending,
+  discordId,
 }: {
   area: WorkArea;
   sending: boolean;
+  discordId: string;
   onSubmit: (answers: Record<string, string>) => void;
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -227,10 +230,33 @@ function WorkForm({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (fields.every(([k]) => answers[k]?.trim())) onSubmit(answers);
+        if (
+          answers["ID do Discord"]?.trim() === discordId &&
+          fields.every(([k]) => answers[k]?.trim())
+        )
+          onSubmit({ ...answers, "ID do Discord": discordId });
       }}
       className="space-y-5 pt-6"
     >
+      <label className="block">
+        <span className="text-sm font-display text-gold">ID do Discord</span>
+        <input
+          required
+          inputMode="numeric"
+          pattern="[0-9]{17,20}"
+          maxLength={20}
+          value={answers["ID do Discord"] ?? ""}
+          onChange={(e) => setAnswers({ ...answers, "ID do Discord": e.target.value.trim() })}
+          placeholder="Cole o ID da conta conectada"
+          className="mt-2 w-full rounded-xl border border-border bg-background/50 p-3 text-sm outline-hidden focus:border-gold"
+        />
+        <span className="mt-1 block text-xs text-muted-foreground">
+          Use o ID da sua própria conta Discord.{" "}
+          {answers["ID do Discord"] && answers["ID do Discord"] !== discordId && (
+            <span className="text-red-300">O ID não corresponde à conta conectada.</span>
+          )}
+        </span>
+      </label>
       {fields.map(([label, placeholder]) => (
         <label key={label} className="block">
           <span className="text-sm font-display text-gold">{label}</span>
@@ -246,7 +272,7 @@ function WorkForm({
         </label>
       ))}
       <button
-        disabled={sending}
+        disabled={sending || answers["ID do Discord"] !== discordId || !discordId}
         type="submit"
         className="w-full rounded-xl border border-gold/50 bg-gold/5 px-5 py-3 text-sm uppercase tracking-widest text-gold hover:bg-gold hover:text-black"
       >

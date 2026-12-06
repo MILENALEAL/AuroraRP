@@ -394,3 +394,15 @@
 .parchment { border-radius: 14px; }
 .ink-area { border-radius: 10px; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+/* Ritual original do Aurora: órbitas celestes, estrelas e luz lunar. */
+.origin-ritual { background: radial-gradient(ellipse at 50% 35%, #41235470 0%, transparent 48%), radial-gradient(ellipse at 5% 0%, #222c4c70, transparent 65%), var(--card); box-shadow: inset 0 0 55px #caa45a08, 0 25px 80px -40px #000; }
+.origin-orbit { transform-origin: 160px 160px; animation: origin-orbit 40s linear infinite; }
+.origin-star { animation: origin-twinkle 2.7s ease-in-out infinite alternate; }
+.origin-moon { filter: drop-shadow(0 0 13px #d2a56480); }
+.origin-revealing .origin-orbit { animation-duration: 2.2s; }
+.origin-revealing .origin-moon { animation: origin-twinkle .45s ease-in-out infinite alternate; }
+@keyframes origin-orbit { to { transform: rotate(360deg); } }
+@keyframes origin-twinkle { from { opacity: .48; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .origin-orbit, .origin-star, .origin-moon { animation: none !important; } }
+.aurora-management .aurora-search-input { padding-left: 2.7rem !important; }

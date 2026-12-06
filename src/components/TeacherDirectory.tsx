@@ -32,8 +32,11 @@ export function TeacherDirectory() {
       setBusy(false);
     }
   };
-  const data = (q.data ?? []).filter((p) =>
-    `${p.name} ${p.discord_id}`.toLowerCase().includes(search.toLowerCase()),
+  const data = (q.data ?? []).filter(
+    (p) =>
+      p.is_active &&
+      p.account_has_role &&
+      `${p.name} ${p.discord_id}`.toLowerCase().includes(search.toLowerCase()),
   );
   return (
     <div className="space-y-5">
@@ -60,9 +63,9 @@ export function TeacherDirectory() {
           Discord identifica a conta, não o personagem.
         </p>
         <div className="relative">
-          <Search className="absolute top-3.5 left-3 h-4 w-4 text-gold" />
+          <Search className="pointer-events-none absolute top-1/2 -translate-y-1/2 left-3 h-4 w-4 text-gold" />
           <input
-            className={`${field} pl-10`}
+            className={`${field} aurora-search-input`}
             placeholder="Pesquisar professor ou ID Discord"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -151,7 +154,9 @@ export function TeacherDirectory() {
             </article>
           ))}
         </div>
-        {!data.length && <p className="text-muted-foreground">Nenhum professor encontrado.</p>}
+        {!data.length && (
+          <p className="text-muted-foreground">Nenhum professor ativo encontrado.</p>
+        )}
       </QueryState>
       {editing && (
         <form

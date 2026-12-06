@@ -8,6 +8,8 @@ export type Application = WhitelistInput & {
   staff_response: string | null;
   reviewed_at: string | null;
   discord_username: string;
+  magic_bloodline?: string | null;
+  magic_trait?: string | null;
 };
 export type WorkArea = "professor" | "moderacao" | "lore-maker" | "streamer";
 export type WorkApplication = {

@@ -1,3 +1,4 @@
+import { OriginTags } from "./OriginRitual";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -241,6 +242,7 @@ export function AcademicDashboard({
               </select>
             )}
           </div>
+          <OriginTags blood={c.magic_bloodline ?? null} trait={c.magic_trait ?? null} />
           {!house && !!q.data?.memberships.length && (
             <div className={card}>
               <p className="mb-2">

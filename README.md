@@ -22,5 +22,3 @@ npm run build
 ## Publicação
 
 React, TypeScript, Vite, TanStack Start, Nitro, Supabase e Discord. Deploy pela branch `main` na Hostinger. Preserve a pasta `.git`, `.env.local` e os brasões PNG locais ao atualizar por ZIP.
-
-As migrations em `supabase/` são mantidas em backup privado, fora do Git. Consulte `ATUALIZACAO-09-DIRETRIZES.md` para a versão atual.

@@ -1,3 +1,4 @@
+import { OriginRitual, OriginTags } from "./OriginRitual";
 import { useEffect, useState, type ReactNode } from "react";
 import { Check, Clock3, Copy, Feather, LogIn, ScrollText, XCircle } from "lucide-react";
 import { LORE_MAX, whitelistSchema, type WhitelistInput } from "@/lib/whitelist";
@@ -66,7 +67,15 @@ export function LoginGate() {
   );
 }
 
-export function LetterForm({ onFinished }: { onFinished: () => void }) {
+export function LetterForm({
+  onFinished,
+  blood,
+  trait,
+}: {
+  onFinished: () => void;
+  blood: string;
+  trait: string;
+}) {
   const { profile } = useAuth();
   const qc = useQueryClient();
   const [v, setV] = useState<Values>(EMPTY);
@@ -184,6 +193,14 @@ export function LetterForm({ onFinished }: { onFinished: () => void }) {
       </div>
       <hr className="ink-rule my-8" />
       <p className="ink-label mb-4">O personagem</p>
+      <div className="mb-6 rounded-xl border border-[rgba(70,45,20,0.35)] p-4">
+        <p className="ink-label mb-2">Origem revelada · resultado fixo</p>
+        <OriginTags blood={blood} trait={trait} />
+        <p className="mt-2 text-sm italic">
+          Escreva a história respeitando sua linhagem e característica. A casa será definida no
+          jogo.
+        </p>
+      </div>
       <div className="grid gap-6 md:grid-cols-[2fr_1fr]">
         <Ink label="Nome do personagem" error={errors["character_name"]}>
           <input
@@ -218,7 +235,7 @@ export function LetterForm({ onFinished }: { onFinished: () => void }) {
             value={v.character_lore}
             maxLength={LORE_MAX}
             onChange={(e) => set("character_lore", e.target.value)}
-            placeholder="Conte a história do seu personagem: de onde veio, como o Livro de Admissão o esqueceu, o que sentiu ao receber a carta…"
+            placeholder="Conte a história do seu personagem com base na linhagem e característica reveladas: de onde veio, como o Livro de Admissão o esqueceu e o que sentiu ao receber a carta…"
           />
         </Ink>
       </div>
@@ -345,6 +362,9 @@ export function LetterStatus({
           </p>
         </div>
       </div>
+      <div className="mt-5">
+        <OriginTags blood={app.magic_bloodline ?? null} trait={app.magic_trait ?? null} />
+      </div>
       {(app.status === "approved" || app.status === "interview") && links.discord && (
         <a
           href={links.discord}
@@ -400,6 +420,7 @@ export function LetterDesk() {
     enabled: !!profile,
   });
   const [writeNew, setWriteNew] = useState(false);
+  const [origin, setOrigin] = useState<{ blood: string; trait: string } | null>(null);
   const latest = q.data?.[0];
   return (
     <QueryState loading={q.isPending} error={q.error}>
@@ -408,10 +429,15 @@ export function LetterDesk() {
           app={latest}
           onWriteNew={latest.status === "rejected" ? () => setWriteNew(true) : undefined}
         />
+      ) : !origin ? (
+        <OriginRitual key={profile?.id} onReady={(blood, trait) => setOrigin({ blood, trait })} />
       ) : (
         <LetterForm
+          blood={origin.blood}
+          trait={origin.trait}
           onFinished={() => {
             setWriteNew(false);
+            setOrigin(null);
             void qc.invalidateQueries({ queryKey: ["my-apps"] });
           }}
         />

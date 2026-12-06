@@ -96,9 +96,9 @@ export function ModerationPanel() {
         <label className="block text-sm">
           Pesquisar jogador
           <div className="relative mt-1">
-            <Search className="absolute left-3 top-3.5 h-4 w-4 text-gold" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gold" />
             <input
-              className={`${field} pl-10`}
+              className={`${field} aurora-search-input`}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Nome, Discord ou ID"

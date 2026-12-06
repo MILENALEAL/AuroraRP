@@ -4,6 +4,8 @@ export type Character = {
   name: string;
   age: number | null;
   lineage: string;
+  magic_bloodline?: string | null;
+  magic_trait?: string | null;
   story: string;
   photo_url: string | null;
   school_year: number;
@@ -90,6 +92,10 @@ export const academic = {
     ]);
     return { records: records as AcademicRecord[], points: points as PointEntry[] };
   },
+  staffOrigins: () =>
+    result(db().from("student_characters").select("id,magic_bloodline,magic_trait")) as Promise<
+      Pick<Character, "id" | "magic_bloodline" | "magic_trait">[]
+    >,
   directory: () =>
     result(db().rpc("school_student_directory")) as Promise<
       Pick<Character, "id" | "name" | "school_year" | "house_id">[]

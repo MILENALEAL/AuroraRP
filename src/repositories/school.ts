@@ -33,7 +33,11 @@ export const schoolRepository = {
         ...s,
         teacherIds,
         teacherCharacterIds,
-        professor: teacherCharacterIds.map(characterName).join(" · ") || "Não definido",
+        professor:
+          teacherCharacterIds
+            .filter((id) => teachers.some((t) => t.id === id && t.active))
+            .map(characterName)
+            .join(" · ") || "Não definido",
       };
     });
     const classes: SchoolClass[] = lessons.map((l) => {

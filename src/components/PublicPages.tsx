@@ -183,8 +183,8 @@ const STEPS = [
   },
   {
     n: "II",
-    t: "Escreva sua carta",
-    d: "Conte quem é seu personagem e como ele foi esquecido pelo Livro de Admissão.",
+    t: "Desperte sua origem",
+    d: "Revele sua linhagem e característica, sincronize os cargos do Discord e escreva a carta com base no seu resultado.",
   },
   {
     n: "III",

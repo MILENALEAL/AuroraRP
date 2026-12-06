@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { syncDiscordOrigins } from "./services/discord-origins.server";
 import { syncDiscordHouses } from "./services/discord-houses.server";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
@@ -46,6 +47,8 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (new URL(request.url).pathname === "/api/discord-origins")
+        return syncDiscordOrigins(request);
       if (new URL(request.url).pathname === "/api/discord-houses")
         return syncDiscordHouses(request);
       const handler = await getServerEntry();

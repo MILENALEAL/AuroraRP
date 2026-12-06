@@ -135,16 +135,18 @@ export function SchoolManagement() {
         </p>
       </header>
       <div className="aurora-tabs flex flex-wrap gap-2 rounded-2xl border border-border bg-card/50 p-2">
-        {tabs.map(([id, label, Icon]) => (
-          <button
-            key={id}
-            onClick={() => setTab(id)}
-            aria-pressed={tab === id}
-            className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${tab === id ? "bg-gold/10 text-gold ring-1 ring-gold/30" : "text-muted-foreground hover:bg-gold/5 hover:text-foreground"}`}
-          >
-            <Icon className="h-4 w-4" /> {label}
-          </button>
-        ))}
+        {tabs
+          .filter(([id]) => id !== "subjects" || a.isStaff)
+          .map(([id, label, Icon]) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              aria-pressed={tab === id}
+              className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${tab === id ? "bg-gold/10 text-gold ring-1 ring-gold/30" : "text-muted-foreground hover:bg-gold/5 hover:text-foreground"}`}
+            >
+              <Icon className="h-4 w-4" /> {label}
+            </button>
+          ))}
       </div>
       {tab === "academic" && <AcademicManagement />}
       {tab === "attendance" && <AcademicManagement mode="attendance" />}
@@ -428,7 +430,7 @@ export function SchoolManagement() {
           )}
         </form>
       )}
-      {tab === "subjects" && (
+      {tab === "subjects" && a.isStaff && (
         <div className="space-y-4">
           <form
             key={`subject-${subject?.id}-${formKey}`}
