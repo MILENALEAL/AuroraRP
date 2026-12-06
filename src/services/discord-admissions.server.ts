@@ -86,7 +86,11 @@ export async function discordAdmissions(request: Request): Promise<Response> {
     inFlight.add(id);
     locked = id;
     const [applications, targetBan] = await Promise.all([
-      auth.from("applications").select("status").eq("applicant_id", app.data.applicant_id),
+      auth
+  .from("applications")
+  .select("status,character_name")
+  .eq("applicant_id", app.data.applicant_id)
+  .order("created_at", { ascending: true }),
       auth.from("site_bans").select("id").eq("discord_id", id).is("revoked_at", null).limit(1),
     ]);
     if (applications.error || targetBan.error)
@@ -123,6 +127,41 @@ export async function discordAdmissions(request: Request): Promise<Response> {
           );
       }
     }
+        const mainCharacter =
+      applications.data?.find((x) => x.status === "admitted") ??
+      applications.data?.find(
+        (x) => x.status === "approved" || x.status === "interview",
+      );
+
+    const nickname = mainCharacter?.character_name?.trim();
+
+    if (nickname && nickname !== m.nick) {
+      if (nickname.length > 32) {
+        return reply({
+          error: "Cargos sincronizados, mas o nome excede 32 caracteres.",
+        }, 409);
+      }
+
+      const nicknameResponse = await fetch(
+        `https://discord.com/api/v10/guilds/${DISCORD_GUILD_ID}/members/${id}`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bot ${bot}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ nick: nickname }),
+          signal: AbortSignal.timeout(8000),
+        },
+      );
+
+      if (!nicknameResponse.ok) {
+        return reply({
+          error: "Cargos sincronizados, mas não foi possível alterar o apelido. Verifique as permissões do bot.",
+        }, 502);
+      }
+    }
+
     return reply({ ok: true });
   } catch {
     return reply({ error: "Falha de comunicação. Tente novamente." }, 502);
