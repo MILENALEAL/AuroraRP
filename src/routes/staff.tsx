@@ -357,7 +357,7 @@ function Staff() {
             />
             <select className={field} name="role">
               <option value="professor">Professor</option>
-              {a.isFounder && <option value="staff">Staff</option>}
+              <option value="staff">Staff</option>
             </select>
             <button disabled={busy} className={btnPrimary}>
               Conceder cargo
@@ -378,7 +378,7 @@ function Staff() {
                     : g.name}{" "}
                   · {g.discord_id} · {g.role}
                 </span>
-                {(g.role !== "staff" || (a.isFounder && g.discord_id !== a.profile?.discordId)) && (
+                {(g.role !== "staff" || g.discord_id !== a.profile?.discordId) && (
                   <button
                     disabled={busy}
                     className="text-red-300"
