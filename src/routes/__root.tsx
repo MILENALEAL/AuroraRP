@@ -83,13 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Aurora RP — Roleplay em Hogwarts" },
       {
         name: "description",
-        content: "Comunidade de roleplay imersiva com whitelist no universo de Hogwarts.",
+        content: "Comunidade de roleplay imersiva em Hogwarts.",
       },
       { name: "author", content: "Aurora RP" },
       { property: "og:title", content: "Aurora RP — Roleplay em Hogwarts" },
       {
         property: "og:description",
-        content: "Comunidade de roleplay imersiva com whitelist no universo de Hogwarts.",
+        content: "Comunidade de roleplay imersiva em Hogwarts.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

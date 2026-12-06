@@ -35,11 +35,10 @@ export function Inicio({ go, isLogged }: { go: (t: Tab) => void; isLogged: boole
       <h1 className="mt-8 text-5xl uppercase leading-tight text-foreground md:text-7xl">
         O próximo capítulo
         <br />
-        <span className="text-gold drop-shadow-[0_0_25px_var(--plum)]">precisa de você.</span>
+        <span className="text-gold brightness-110 drop-shadow-[0_0_25px_var(--plum)]">precisa de você.</span>
       </h1>
-      <p className="mx-auto mt-8 max-w-xl text-muted-foreground">
-        Uma comunidade de roleplay imersiva com whitelist no universo de Hogwarts. Encontre sua
-        comunidade, crie sua história.
+      <p className="mx-auto mt-8 max-w-xl text-foreground/85">
+        Uma comunidade de roleplay imersiva em Hogwarts. Entre na sua casa, faça amigos, crie sua história.
       </p>
       <div className="mt-10 flex flex-col gap-4 sm:flex-row">
         {/* O botão da Home também muda dinamicamente dependendo se está logado */}
@@ -54,7 +53,7 @@ export function Inicio({ go, isLogged }: { go: (t: Tab) => void; isLogged: boole
           </a>
         )}
       </div>
-      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.2em] text-gold/70">
+      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.2em] text-gold/90">
         Universo Hogwarts • Roleplay imersivo • Whitelist
       </p>
       <button

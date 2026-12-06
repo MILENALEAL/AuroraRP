@@ -22,11 +22,11 @@ import { toast } from "sonner";
 import { schoolDate } from "@/services/schedule";
 import { attendancePercentage } from "@/services/academic-rules";
 export const houseThemes: Record<string, [string, string, string, string]> = {
-  sonserina: ["#171F1C", "#232E29", "#91AC9C", "#DCE5DE"],
-  grifinoria: ["#251C1D", "#352729", "#C3A276", "#EDE0D7"],
-  corvinal: ["#1B222D", "#283343", "#97AAC5", "#DFE6EF"],
-  "lufa-lufa": ["#25231C", "#343025", "#C7B477", "#EDE6D4"],
-  default: ["#211E24", "#30283A", "#C9A85C", "#F1E8D0"],
+  sonserina: ["#151D1A", "#212C27", "#9AB5A5", "#E3EBE5"],
+  grifinoria: ["#231A1B", "#332527", "#CCAB7F", "#F3E6DD"],
+  corvinal: ["#19202B", "#263141", "#A0B3CE", "#E6EDF6"],
+  "lufa-lufa": ["#23211A", "#322E23", "#D0BD80", "#F3ECDA"],
+  default: ["#1F1C22", "#2E2638", "#D2B165", "#F6EDD5"],
 };
 export function houseStyle(slug: string): CSSProperties {
   const [bg, surface, accent, fg] = houseThemes[slug] ?? houseThemes["default"]!;
