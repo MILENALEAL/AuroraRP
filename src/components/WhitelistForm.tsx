@@ -10,6 +10,8 @@ import { QueryState, report } from "@/lib/feedback";
 import { links } from "@/lib/links";
 import { admissionsRepository } from "@/repositories";
 import { btnPrimary, discordAvatar, protocolCode } from "@/lib/ui";
+import { discordAdmissions } from "@/repositories/discord-admissions";
+import { toast } from "sonner";
 
 type Values = {
   real_name: string;
@@ -113,6 +115,14 @@ export function LetterForm({
     try {
       const app = await admissionsRepository.createApplication(profile.id, data);
       setDoneId(app.id);
+
+try {
+  await discordAdmissions.syncNickname(app.id);
+} catch {
+  toast.warning(
+    "Carta enviada, mas não foi possível atualizar seu apelido no Discord."
+  );
+}
     } catch (e) {
       report(e);
     } finally {

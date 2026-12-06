@@ -1,4 +1,4 @@
-import { discordAdmissions } from "@/repositories/discord-admissions";
+import { discordAdmissions, type AdmissionDecision } from "@/repositories/discord-admissions";
 import { OriginTags } from "@/components/OriginRitual";
 import { effectiveAdmissionStatus, matchesStatus } from "@/lib/admission-filters";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -63,29 +63,35 @@ function Staff() {
   const [response, setResponse] = useState("");
   const [busy, setBusy] = useState(false);
   const d = q.data;
-  const act = async (fn: () => Promise<unknown>, confirm?: string, syncId?: string) => {
+  const act = async (fn: () => Promise<unknown>, confirm?: string) => {
     if (busy || (confirm && !window.confirm(confirm))) return;
     setBusy(true);
     try {
       await fn();
       await qc.invalidateQueries();
-      if (syncId) {
-        try {
-          await discordAdmissions.sync(syncId);
-          toast.success("Alteração salva e cargos sincronizados no Discord.");
-        } catch (e) {
-          toast.warning(
-            `Decisão salva no banco. Discord: ${e instanceof Error ? e.message : String(e)} Use Sincronizar cargos do Discord para tentar novamente.`,
-          );
-        }
-      } else {
-        toast.success("Alteração salva.");
-      }
+      toast.success("Alteração salva.");
       setResponse("");
     } catch (e) {
       report(e);
     } finally {
       setBusy(false);
+    }
+  };
+  const decide = async (applicationId: string, decision: AdmissionDecision, confirmation?: string) => {
+    if (busy || (confirmation && !window.confirm(confirmation))) return;
+    setBusy(true);
+    try {
+      const result = await discordAdmissions.decide(applicationId, decision, response);
+      setResponse("");
+      if (result.discordWarnings?.length) {
+        toast.warning(`Decisão salva. Discord: ${result.discordWarnings.join(" ")}`);
+      } else {
+        toast.success("Decisão salva, cargos sincronizados e resultado anunciado no Discord.");
+      }
+    } catch (e) {
+      report(e);
+    } finally {
+      try { await qc.invalidateQueries(); } finally { setBusy(false); }
     }
   };
   if (!d || q.error)
@@ -451,71 +457,51 @@ function Staff() {
                   onChange={(e) => setResponse(e.target.value)}
                 />
                 <div className="flex flex-wrap gap-2">
-                  {app.status === "pending" && (
-                    <button
-                      disabled={busy}
-                      className={btnPrimary}
-                      onClick={() =>
-                        void act(() => repo.review(app.id, "approved", response), undefined, app.id)
-                      }
-                    >
-                      Aprovar carta
-                    </button>
-                  )}
-                  {(app.status === "approved" || app.status === "interview") && (
-                    <p className="w-full text-sm text-muted-foreground">
-                      A entrevista acontece pelo Discord. Registre o resultado após sua realização.
-                    </p>
-                  )}
-                  {(app.status === "approved" || app.status === "interview") && (
-                    <button
-                      disabled={busy}
-                      className={btnPrimary}
-                      onClick={() =>
-                        void act(
-                          () => repo.finish(app.id, true, response),
-                          "Aprovar definitivamente esta admissão?",
-                          app.id,
-                        )
-                      }
-                    >
-                      Aprovar entrevista
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    disabled={busy || app.status !== "pending"}
+                    className={
+                      app.status === "pending"
+                        ? "rounded-xl border border-emerald-500/40 bg-emerald-800 px-6 py-3 font-display text-sm text-emerald-50 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        : "rounded-xl border border-emerald-700/50 bg-emerald-950/30 px-6 py-3 font-display text-sm text-emerald-300"
+                    }
+                    onClick={() =>
+                      void decide(app.id, "letter-approved")
+                    }
+                  >
+                    {app.status === "pending" ? "Aprovar carta" : "✓ Carta aprovada"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy || !(app.status === "approved" || app.status === "interview")}
+                    className={`${btnPrimary} disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:opacity-50`}
+                    onClick={() =>
+                      void decide(app.id, "interview-approved", "Aprovar definitivamente esta admissão?")
+                    }
+                  >
+                    Aprovar entrevista
+                  </button>
                   <button
                     disabled={busy || !response.trim()}
                     className="border border-red-400/50 px-4 py-3 text-red-200"
                     onClick={() =>
-                      void act(
-                        () =>
-                          app.status === "approved" || app.status === "interview"
-                            ? repo.finish(app.id, false, response)
-                            : repo.review(app.id, "rejected", response),
-                        "Reprovar esta inscrição?",
+                      void decide(
                         app.id,
+                        app.status === "pending" ? "letter-rejected" : "interview-rejected",
+                        "Reprovar esta inscrição?",
                       )
                     }
                   >
                     Reprovar
                   </button>
                 </div>
+                <p className="text-sm text-muted-foreground">
+                  {app.status === "pending"
+                    ? "A entrevista será liberada após a aprovação da carta."
+                    : "A entrevista acontece pelo Discord. Registre o resultado após sua realização."}
+                </p>
               </>
             )
-          )}
-          {!banned(app.applicant_id) && app.status !== "pending" && (
-            <div className="mt-4 border-t border-border pt-4">
-              <button
-                disabled={busy}
-                className={btnOutline}
-                onClick={() => void act(() => discordAdmissions.sync(app.id))}
-              >
-                Sincronizar cargos do Discord
-              </button>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Use também para cartas já avaliadas antes desta atualização. Não altera a decisão da
-                WL.
-              </p>
-            </div>
           )}
         </Modal>
       )}
