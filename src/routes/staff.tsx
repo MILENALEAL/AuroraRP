@@ -2,7 +2,7 @@ import { discordAdmissions } from "@/repositories/discord-admissions";
 import { OriginTags } from "@/components/OriginRitual";
 import { effectiveAdmissionStatus, matchesStatus } from "@/lib/admission-filters";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AccessGate } from "@/components/AccessGate";
 import { ModerationPanel } from "@/components/ModerationPanel";
@@ -578,6 +578,20 @@ function Modal({
   close: () => void;
   children: React.ReactNode;
 }) {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        close();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [close]);
+
   return (
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4"
