@@ -410,7 +410,24 @@ function Staff() {
             Personagem: {app.character_name} · {app.character_age} anos
           </p>
           <p>Discord: @{app.discord_username}</p>
-          <p className="whitespace-pre-wrap border border-border p-4">{app.character_lore}</p>
+          <p className="whitespace-pre-wrap border border-border p-4">
+  {app.character_lore}
+</p>
+
+<button
+  type="button"
+  className={btnOutline}
+  onClick={async () => {
+    try {
+      await navigator.clipboard.writeText(app.character_lore);
+      toast.success("História copiada com sucesso!");
+    } catch {
+      toast.error("Não foi possível copiar a história.");
+    }
+  }}
+>
+  Copiar história
+</button>
           {app.staff_response && (
             <p className="text-muted-foreground">Resposta anterior: {app.staff_response}</p>
           )}
