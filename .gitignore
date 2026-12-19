@@ -42,3 +42,6 @@ supabase/
 
 # Scripts SQL locais de migracao e reversao
 *.sql
+
+# Guia local de atualizacao
+/GUIA-ATUALIZACAO-2.1.md
