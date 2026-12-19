@@ -1,3 +1,5 @@
+import { Years } from "./Years";
+import { readYears } from "@/services/years";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
@@ -22,7 +24,7 @@ export function SubjectManagement() {
   const a = useAuth();
   const qc = useQueryClient();
   const allowed = !!a.profile && a.isStaff && !a.isBanned;
-  const q = useQuery({ queryKey: ["school", a.profile?.id], queryFn: repo.load, enabled: allowed });
+  const q = useQuery({ queryKey: ["school", a.profile?.id], queryFn: () => repo.load(), enabled: allowed });
   const [subject, setSubject] = useState<SchoolSubject | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -33,6 +35,8 @@ export function SubjectManagement() {
     try {
       await fn();
       await qc.invalidateQueries({ queryKey: ["school"] });
+      await qc.invalidateQueries({ queryKey: ["subject-enrollment"] });
+      await qc.invalidateQueries({ queryKey: ["subject-roster"] });
       toast.success("Alteração salva.");
       if (reset) {
         setSubject(null);
@@ -70,8 +74,19 @@ export function SubjectManagement() {
         onSubmit={(e) =>
           submit(e, (f) =>
             subject
-              ? repo.updateSubject(subject.id, str(f, "name"), str(f, "description"))
-              : repo.createSubject(str(f, "name"), str(f, "description")),
+              ? repo.updateSubject(
+                  subject.id,
+                  str(f, "name"),
+                  str(f, "description"),
+                  readYears(f),
+                  f.get("requires_enrollment") === "on",
+                )
+              : repo.createSubject(
+                  str(f, "name"),
+                  str(f, "description"),
+                  readYears(f),
+                  f.get("requires_enrollment") === "on",
+                ),
           )
         }
       >
@@ -86,6 +101,22 @@ export function SubjectManagement() {
             defaultValue={subject?.name}
           />
         </Label>
+        <Years value={subject?.school_years} />
+        <label className="flex gap-3 items-start text-sm rounded-xl border border-border p-3">
+          <input
+            type="checkbox"
+            name="requires_enrollment"
+            defaultChecked={subject?.requires_enrollment}
+            className="mt-1 accent-gold"
+          />
+          <span>
+            Optativa / matrícula individual
+            <small className="block text-muted-foreground">
+              Somente alunos matriculados no ano compatível verão esta disciplina e suas aulas.
+              Desmarcada: todos os alunos dos anos escolhidos.
+            </small>
+          </span>
+        </label>
         <Label name="Descrição">
           <textarea
             name="description"
@@ -106,6 +137,10 @@ export function SubjectManagement() {
       {d.subjects.map((s) => (
         <article key={s.id} className={panel}>
           <h3 className="text-xl text-gold">{s.name}</h3>
+          <p className="text-sm text-muted-foreground">
+            {s.school_years?.map((y) => y + "º ano").join(" · ")} ·{" "}
+            {s.requires_enrollment ? "Matrícula individual" : "Obrigatória"}
+          </p>
           <p className="text-sm text-muted-foreground">{s.description}</p>
           <p className="my-3 text-sm">{s.professor}</p>
           <button className="mr-3 text-gold" onClick={() => setSubject(s)}>

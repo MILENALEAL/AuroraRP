@@ -2,10 +2,27 @@ import { db, result } from "./api";
 import type { Application, ApplicationStatus, WorkApplication, WorkArea } from "@/lib/models";
 import type { WhitelistInput } from "@/lib/whitelist";
 export const admissionsRepository = {
+  getApplication: (id: string) =>
+    result(db().from("applications").select("*").eq("id", id).single()) as Promise<Application>,
   listApplications: () =>
     result(
-      db().from("applications").select("*").order("created_at", { ascending: false }),
-    ) as Promise<Application[]>,
+      db()
+        .from("applications")
+        .select(
+          "id,applicant_id,status,character_name,real_name,discord_username,created_at,magic_bloodline,magic_trait,adjustment_note,revision_no",
+        )
+        .order("created_at", { ascending: false }),
+    ) as Promise<
+      Omit<
+        Application,
+        | "character_lore"
+        | "real_age"
+        | "character_age"
+        | "adult_confirmed"
+        | "staff_response"
+        | "reviewed_at"
+      >[]
+    >,
   listMyApplications: (uid: string) =>
     result(
       db()
@@ -22,6 +39,23 @@ export const admissionsRepository = {
         .select()
         .single(),
     ) as Promise<Application>,
+  async resubmit(app: Application, v: WhitelistInput) {
+    const id = await result(
+      db().rpc("aurora_resubmit", {
+        p_id: app.id,
+        p_version: app.revision_no,
+        p_lore: v.character_lore,
+        p_character_name: v.character_name,
+        p_character_age: v.character_age,
+        p_real_name: v.real_name,
+        p_real_age: v.real_age,
+        p_adult: v.adult_confirmed,
+      }),
+    );
+    return { id: String(id) };
+  },
+  audit: () =>
+    result(db().from("aurora_staff_log").select("*").order("id", { ascending: false }).limit(100)),
   reviews: (id: string) =>
     result(
       db().from("application_reviews").select("*").eq("application_id", id).order("created_at"),

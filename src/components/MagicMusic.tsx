@@ -7,7 +7,7 @@ const GESTURES = ["pointerdown", "pointerup", "keydown", "touchend", "click"] as
 
 // Toca sozinha assim que a pessoa interagir com a página (regra dos navegadores:
 // áudio só começa depois de um clique/toque/tecla). Fica tocando até ela silenciar.
-export function MagicMusic() {
+export function MagicMusic({ compact = false }: { compact?: boolean }) {
   const [muted, setMuted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
@@ -70,7 +70,9 @@ export function MagicMusic() {
   const waiting = ready && !muted && !playing;
 
   return (
-    <div className="fixed bottom-4 left-4 z-[90] flex items-center gap-3">
+    <div
+      className={compact ? "portal-music" : "fixed bottom-4 left-4 z-[40] flex items-center gap-3"}
+    >
       <button
         type="button"
         onClick={toggle}
@@ -79,16 +81,27 @@ export function MagicMusic() {
         title={muted ? "Ativar música" : "Silenciar música"}
         className={`sparkle group relative grid h-12 w-12 place-items-center rounded-full border border-gold/60 bg-background/70 text-gold backdrop-blur-md ${waiting ? "music-pulse" : ""}`}
       >
-        {muted ? <VolumeX className="h-5 w-5" strokeWidth={1.5} /> : <Volume2 className="h-5 w-5" strokeWidth={1.5} />}
+        {muted ? (
+          <VolumeX className="h-5 w-5" strokeWidth={1.5} />
+        ) : (
+          <Volume2 className="h-5 w-5" strokeWidth={1.5} />
+        )}
         {playing && !muted && (
-          <span aria-hidden className="absolute -right-1 -top-1 flex h-4 items-end gap-[2px] rounded-full bg-background/90 px-1 py-[3px]">
+          <span
+            aria-hidden
+            className="absolute -right-1 -top-1 flex h-4 items-end gap-[2px] rounded-full bg-background/90 px-1 py-[3px]"
+          >
             {[0, 1, 2].map((i) => (
-              <span key={i} className="eq-bar block w-[2px] rounded-full bg-gold" style={{ animationDelay: `${i * 0.18}s` }} />
+              <span
+                key={i}
+                className="eq-bar block w-[2px] rounded-full bg-gold"
+                style={{ animationDelay: `${i * 0.18}s` }}
+              />
             ))}
           </span>
         )}
       </button>
-      {waiting && (
+      {waiting && !compact && (
         <span className="tab-in pointer-events-none hidden rounded-full border border-gold/30 bg-background/70 px-3 py-1.5 text-xs text-gold/90 backdrop-blur-md sm:block">
           Toque em qualquer lugar para ouvir a magia ✦
         </span>

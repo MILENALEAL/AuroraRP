@@ -1,6 +1,9 @@
 import type { WhitelistInput } from "./whitelist";
 export type ApplicationStatus = "pending" | "approved" | "interview" | "admitted" | "rejected";
 export type Application = WhitelistInput & {
+  adjustment_note?: string | null;
+  revision_no?: number;
+  reviewed_by?: string | null;
   id: string;
   applicant_id: string;
   created_at: string;
@@ -22,6 +25,8 @@ export type WorkApplication = {
   staff_response: string | null;
 };
 export type SchoolSubject = {
+  school_years?: number[];
+  requires_enrollment?: boolean;
   id: string;
   name: string;
   description: string;
@@ -32,6 +37,9 @@ export type SchoolSubject = {
   teacherCharacterIds: string[];
 };
 export type SchoolClass = {
+  years?: number[];
+  gradeOnly?: boolean;
+  cancelledAt?: string | null;
   id: string;
   subjectId: string | null;
   subject: string;

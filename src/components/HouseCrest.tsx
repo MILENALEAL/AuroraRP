@@ -15,7 +15,7 @@ function Crest({
   return (
     <img
       {...props}
-      src={safe ? `/houses/${slug}.${fallback ? "svg" : "png"}` : "/logo.png"}
+      src={safe ? `/houses/${slug}.${fallback ? "png" : "webp"}` : "/logo.png"}
       onError={() => {
         if (!fallback) setFallback(true);
       }}

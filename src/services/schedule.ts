@@ -7,17 +7,17 @@ export function schoolDateTime(date: string, time: string) {
     throw new Error("Data ou horário inválido.");
   return iso;
 }
+const schoolClock = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
 export function schoolDate(iso: string) {
-  const dt = new Date(iso);
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(dt);
+  const parts = schoolClock.formatToParts(new Date(iso));
   const p = (name: string) => parts.find((x) => x.type === name)?.value;
   return { date: `${p("year")}-${p("month")}-${p("day")}`, time: `${p("hour")}:${p("minute")}` };
 }

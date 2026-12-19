@@ -27,42 +27,51 @@ function Eyebrow({ children }: { children: string }) {
 
 export function Inicio({ go, isLogged }: { go: (t: Tab) => void; isLogged: boolean }) {
   return (
-    <section className="flex min-h-[calc(100vh-80px)] flex-col items-center justify-center px-6 py-16 text-center">
-      <div className="mb-8 grid h-20 w-20 rotate-45 place-items-center border border-gold/30 shadow-[0_0_40px_var(--plum)]">
-        <Sparkles className="h-7 w-7 -rotate-45 text-gold" strokeWidth={1.3} />
+    <>
+      <section className="landing">
+        <div className="mx-auto w-full max-w-7xl px-6">
+          <h1 className="text-foreground">
+            O próximo capítulo
+            <br />
+            <span className="text-foreground">precisa de você.</span>
+          </h1>
+          <p className="mt-5 max-w-lg text-foreground/85">
+            Uma comunidade de roleplay imersiva em Hogwarts. Entre na sua casa, faça amigos, crie
+            sua história.
+          </p>
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+            {/* O botão da Home também muda dinamicamente dependendo se está logado */}
+            <button
+              onClick={() => go(isLogged ? "painel-aluno" : "inscricao")}
+              className={btnPrimary}
+            >
+              <PenLine className="h-4 w-4" />
+              {isLogged ? "Acessar Painel do Aluno" : "Escreva sua Inscrição"}
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+            {links.discord && (
+              <a href={links.discord} className={btnOutline}>
+                <MessageCircle className="h-4 w-4" /> Entrar no Discord
+              </a>
+            )}
+          </div>
+          <button className="mt-8 flex items-center gap-2 text-sm" onClick={() => go("escola")}>
+            Conheça a história <ChevronDown size={15} />
+          </button>
+        </div>
+      </section>
+      <div className="mx-auto grid max-w-7xl gap-7 px-6 py-10 md:grid-cols-3">
+        {CARDS.map(({ title, text, icon: Icon }) => (
+          <article key={title}>
+            <h2 className="flex items-center gap-3 font-semibold">
+              <Icon className="text-gold" size={21} />
+              {title}
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">{text}</p>
+          </article>
+        ))}
       </div>
-      <Eyebrow>Aurora RP</Eyebrow>
-      <h1 className="mt-8 text-5xl uppercase leading-tight text-foreground md:text-7xl">
-        O próximo capítulo
-        <br />
-        <span className="text-gold brightness-110 drop-shadow-[0_0_25px_var(--plum)]">precisa de você.</span>
-      </h1>
-      <p className="mx-auto mt-8 max-w-xl text-foreground/85">
-        Uma comunidade de roleplay imersiva em Hogwarts. Entre na sua casa, faça amigos, crie sua história.
-      </p>
-      <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-        {/* O botão da Home também muda dinamicamente dependendo se está logado */}
-        <button onClick={() => go(isLogged ? "painel-aluno" : "inscricao")} className={btnPrimary}>
-          <PenLine className="h-4 w-4" />
-          {isLogged ? "Acessar Painel do Aluno" : "Escreva sua Inscrição"}
-          <ArrowUpRight className="h-4 w-4" />
-        </button>
-        {links.discord && (
-          <a href={links.discord} className={btnOutline}>
-            <MessageCircle className="h-4 w-4" /> Entrar no Discord
-          </a>
-        )}
-      </div>
-      <p className="mt-6 text-[0.65rem] uppercase tracking-[0.2em] text-gold/90">
-        Universo Hogwarts • Roleplay imersivo • Whitelist
-      </p>
-      <button
-        onClick={() => go("escola")}
-        className="sparkle-text mt-16 flex flex-col items-center text-xs text-gold/70"
-      >
-        Há um mundo à sua espera <ChevronDown className="mt-1 h-4 w-4" />
-      </button>
-    </section>
+    </>
   );
 }
 

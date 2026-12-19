@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { LateAttendee } from "./LateAttendee";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 import { academic } from "@/repositories/academic";
@@ -11,9 +12,7 @@ import { toast } from "sonner";
 const field =
   "aurora-field w-full rounded-xl border border-border bg-background/60 px-4 py-3 text-sm";
 const card = "aurora-surface space-y-4 rounded-2xl border border-border bg-card/80 p-6";
-export function AcademicManagement({
-  mode,
-}: { mode: "attendance" | "staff" }) {
+export function AcademicManagement({ mode }: { mode: "attendance" | "staff" }) {
   const a = useAuth(),
     uid = a.profile!.id,
     qc = useQueryClient();
@@ -22,14 +21,21 @@ export function AcademicManagement({
     queryFn: academic.directory,
     enabled: mode !== "attendance",
   });
-  const school = useQuery({ queryKey: ["school", uid], queryFn: schoolRepository.load });
+  const school = useQuery({
+    queryKey: ["school", uid],
+    queryFn: () => schoolRepository.load(),
+    staleTime: 30000,
+  });
   const [lessonId, setLessonId] = useState("");
+  const [lessonSearch, setLessonSearch] = useState("");
+  const [lessonYear, setLessonYear] = useState(0);
   const [progressCharacter, setProgressCharacter] = useState("");
   const roster = useQuery({
     queryKey: ["lesson-academic-roster", uid, lessonId],
     queryFn: () => academic.lessonRoster(lessonId),
     enabled: mode === "attendance" && !!lessonId,
     retry: false,
+    staleTime: 30000,
   });
   const [busy, setBusy] = useState(false);
   const submit =
@@ -42,9 +48,12 @@ export function AcademicManagement({
         await fn(f);
         await qc.invalidateQueries({ queryKey: ["academic-directory"] });
         await qc.invalidateQueries({ queryKey: ["academic"] });
+        await qc.invalidateQueries({ queryKey: ["school"] });
         await qc.invalidateQueries({ queryKey: ["academic-records"] });
         await qc.invalidateQueries({ queryKey: ["lesson-academic-roster"] });
         await qc.invalidateQueries({ queryKey: ["weekly-recovery"] });
+        await qc.invalidateQueries({ queryKey: ["progression-evidence"] });
+        await qc.invalidateQueries({ queryKey: ["subject-enrollment"] });
         toast.success("Registro salvo.");
       } catch (e) {
         report(e);
@@ -64,9 +73,20 @@ export function AcademicManagement({
     );
   const students = q.data ?? [];
   const lessons = school.data!.classes.filter(
-    (l) => l.type !== "Evento" && (a.isStaff || l.teacherId === uid),
+    (l) =>
+      !l.gradeOnly && !l.cancelledAt && l.type !== "Evento" && (a.isStaff || l.teacherId === uid),
   );
   const chosen = lessons.find((l) => l.id === lessonId);
+  const filteredLessons = lessons
+    .filter(
+      (l) =>
+        (!lessonYear || l.years?.includes(lessonYear)) &&
+        `${l.date} ${l.date.split("-").reverse().join("/")} ${l.subject} ${l.discipline} ${l.professor}`
+          .toLocaleLowerCase("pt-BR")
+          .includes(lessonSearch.toLocaleLowerCase("pt-BR")),
+    )
+    .slice()
+    .reverse();
   const finished = !!chosen && Date.parse(chosen.startsAt) + chosen.duration * 60000 <= Date.now();
   const str = (f: FormData, k: string) => String(f.get(k) ?? "");
   const student = (hasHouse = false) => (
@@ -94,6 +114,34 @@ export function AcademicManagement({
               Selecione uma aula para validar a presença dos inscritos. Notas somente em provas,
               após o término.
             </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input
+                className={field}
+                placeholder="Buscar aula, data ou disciplina…"
+                aria-label="Buscar aula"
+                value={lessonSearch}
+                onChange={(e) => {
+                  setLessonSearch(e.target.value);
+                  setLessonId("");
+                }}
+              />
+              <select
+                className={field}
+                aria-label="Ano da chamada"
+                value={lessonYear}
+                onChange={(e) => {
+                  setLessonYear(Number(e.target.value));
+                  setLessonId("");
+                }}
+              >
+                <option value={0}>Todos os anos</option>
+                {[1, 2, 3, 4].map((y) => (
+                  <option key={y} value={y}>
+                    {y}º ano
+                  </option>
+                ))}
+              </select>
+            </div>
             <label className="block space-y-2 text-sm">
               Aula ou prova
               <select
@@ -102,7 +150,7 @@ export function AcademicManagement({
                 onChange={(e) => setLessonId(e.target.value)}
               >
                 <option value="">Selecionar</option>
-                {lessons.map((l) => (
+                {filteredLessons.map((l) => (
                   <option key={l.id} value={l.id}>
                     {l.type} · {l.subject} · {l.date} {l.time} · {l.professor} · {l.registeredCount}{" "}
                     inscrito(s)
@@ -147,6 +195,9 @@ export function AcademicManagement({
               <p className="text-sm text-gold">
                 A chamada e as notas ficam disponíveis após o término.
               </p>
+            )}
+            {chosen && finished && (
+              <LateAttendee key={lessonId} lesson={lessonId} busy={busy} onBusy={setBusy} />
             )}
             {chosen && (
               <QueryState loading={roster.isPending} error={roster.error}>

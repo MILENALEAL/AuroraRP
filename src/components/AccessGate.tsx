@@ -34,6 +34,9 @@ export function AccessGate({
     return (
       <div className="p-12 text-center">
         <h1 className="mb-5 text-3xl text-gold">Entre com o Discord</h1>
+        <Link to="/" className="mr-5 text-gold">
+          Voltar ao site
+        </Link>
         <button className={btnPrimary} onClick={() => void a.signIn().catch(report)}>
           Entrar
         </button>
@@ -46,7 +49,7 @@ export function AccessGate({
         <Link to="/">Voltar ao início</Link>
       </div>
     );
-  return <>{children}</>;
+  return <div key={a.profile.id}>{children}</div>;
 }
 
 export function BannedNotice() {

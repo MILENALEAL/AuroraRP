@@ -47,13 +47,9 @@ export type StaffRecoveryTask = Omit<RecoveryTask, "eligible" | "is_open"> & {
   character_name: string | null;
 };
 export const academic = {
-  async load() {
-    const { data, error } = await db().auth.getUser();
-    if (error || !data.user) throw Error("Sessão expirada");
+  async load(uid: string) {
     const [characters, houses, memberships, ranking] = await Promise.all([
-      result(
-        db().from("student_characters").select("*").eq("user_id", data.user.id).order("created_at"),
-      ),
+      result(db().from("student_characters").select("*").eq("user_id", uid).order("created_at")),
       result(db().from("houses").select("id,slug,name")),
       result(db().from("discord_house_memberships").select("house_id")),
       result(db().rpc("house_leaderboard")),
@@ -79,9 +75,19 @@ export const academic = {
     result(db().rpc("bind_character_house", { p_character: id, p_house: house })),
   profile: (id: string, values: { photo_url: string | null; lineage: string; story: string }) =>
     result(db().from("student_characters").update(values).eq("id", id).select("id").single()),
+  history: (id: string) =>
+    result(db().rpc("aurora_history", { p_character: id })) as Promise<
+      {
+        lesson_id: string;
+        subject: string;
+        starts_at: string;
+        exam_kind: "regular" | "nom" | "niem" | null;
+        discipline: string | null;
+      }[]
+    >,
   async records(id: string) {
     const [records, points] = await Promise.all([
-      result(db().rpc("my_academic_results_v2", { p_character: id })),
+      result(db().rpc("aurora_my_results", { p_character: id })),
       result(
         db()
           .from("house_point_entries")
@@ -123,6 +129,34 @@ export const academic = {
         p_character: character,
         p_attendance: value,
       }),
+    ),
+  lateCandidates: (lesson: string) =>
+    result(db().rpc("aurora_late_candidates", { p_lesson: lesson })) as Promise<
+      { character_id: string; name: string; school_year: number }[]
+    >,
+  addAttendee: (lesson: string, character: string) =>
+    result(db().rpc("aurora_add_attendee", { p_lesson: lesson, p_character: character })),
+  createGradeSheet: (input: {
+    p_subject: string;
+    p_teacher: string | null;
+    p_title: string;
+    p_date: string;
+    p_year: number;
+    p_kind: string;
+  }) => result(db().rpc("aurora_create_grade_sheet", input)) as Promise<string>,
+  gradeRoster: (lesson: string) =>
+    result(db().rpc("aurora_grade_roster", { p_lesson: lesson })) as Promise<
+      {
+        character_id: string;
+        name: string;
+        school_year: number;
+        grade: string | null;
+        score: number | null;
+      }[]
+    >,
+  looseGrade: (lesson: string, character: string, score: number) =>
+    result(
+      db().rpc("aurora_record_grade", { p_lesson: lesson, p_character: character, p_score: score }),
     ),
   examGrade: (lesson: string, character: string, score: number) =>
     result(

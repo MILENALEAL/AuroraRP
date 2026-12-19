@@ -16,10 +16,26 @@ async function request(path: string, body?: object) {
   if (!response.ok) throw new Error(value.error ?? "Não foi possível sincronizar o Discord.");
   return value;
 }
-export type AdmissionDecision = "letter-approved" | "letter-rejected" | "interview-approved" | "interview-rejected";
+export type AdmissionDecision =
+  | "letter-changes"
+  | "letter-approved"
+  | "letter-rejected"
+  | "interview-approved"
+  | "interview-rejected";
 export const discordAdmissions = {
-  decide: (applicationId: string, decision: AdmissionDecision, response: string): Promise<{ ok: true; discordWarnings: string[] }> =>
-    request("/api/discord-admissions", { applicationId, action: "decision", decision, response }),
+  decide: (
+    applicationId: string,
+    decision: AdmissionDecision,
+    response: string,
+    version?: number,
+  ): Promise<{ ok: true; discordWarnings: string[] }> =>
+    request("/api/discord-admissions", {
+      applicationId,
+      action: "decision",
+      decision,
+      response,
+      version,
+    }),
   syncNickname: (applicationId: string) =>
     request("/api/discord-admissions", { applicationId, action: "nickname-on-submit" }),
   sync: (applicationId: string) => request("/api/discord-admissions", { applicationId }),

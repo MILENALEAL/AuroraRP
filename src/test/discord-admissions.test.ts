@@ -22,17 +22,15 @@ function setup(
 ) {
   const auth = {
     auth: {
-      getUser: vi
-        .fn()
-        .mockResolvedValue({
-          data: {
-            user: {
-              id: "user",
-              identities: [{ provider: "discord", identity_data: { sub: discord } }],
-            },
+      getUser: vi.fn().mockResolvedValue({
+        data: {
+          user: {
+            id: "user",
+            identities: [{ provider: "discord", identity_data: { sub: discord } }],
           },
-          error: null,
-        }),
+        },
+        error: null,
+      }),
     },
     rpc: vi.fn((name: string) =>
       Promise.resolve({
@@ -47,11 +45,14 @@ function setup(
             data:
               table === "profiles"
                 ? { discord_id: discord }
-                : { applicant_id: "user", status: statuses[0] },
+                : { applicant_id: "user", status: statuses[0], revision_no: 0 },
             error: null,
           }),
           is: () => ({
             limit: async () => ({ data: opts.targetBanned ? [{ id: "ban" }] : [], error: null }),
+          }),
+          order: () => ({
+            order: async () => ({ data: statuses.map((status) => ({ status })), error: null }),
           }),
           then: (resolve: (v: unknown) => void) =>
             resolve({
@@ -173,4 +174,38 @@ describe("Cargos de admissão", () => {
       ).status,
     ).toBe(401);
   });
+});
+
+function changeRequest(response: string, version = 0) {
+  return new Request("https://aurorarp.org/api/discord-admissions", {
+    method: "POST",
+    headers: { Authorization: "Bearer session" },
+    body: JSON.stringify({
+      applicationId,
+      action: "decision",
+      decision: "letter-changes",
+      response,
+      version,
+    }),
+  });
+}
+it("solicita ajustes sem tocar nos cargos nem divulgar a orientação", async () => {
+  const auth = setup(["pending"]);
+  const send = vi.fn().mockResolvedValue(Response.json({}));
+  vi.stubGlobal("fetch", send);
+  const response = await discordAdmissions(changeRequest("Detalhe confidencial"));
+  expect(response.status).toBe(200);
+  expect(auth.rpc).toHaveBeenCalledWith("aurora_request_changes", {
+    p_id: applicationId,
+    p_note: "Detalhe confidencial",
+    p_version: 0,
+  });
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0]![0]).toContain("/channels/");
+  expect(send.mock.calls[0]![1].body).not.toContain("Detalhe confidencial");
+});
+it("bloqueia ajustes vazios ou de outra revisão", async () => {
+  setup(["pending"]);
+  expect((await discordAdmissions(changeRequest(" "))).status).toBe(400);
+  expect((await discordAdmissions(changeRequest("Ajuste", 1))).status).toBe(409);
 });

@@ -1,6 +1,6 @@
 import { useCastleAccess } from "@/hooks/use-castle-access";
 import { OriginRitual, OriginTags } from "./OriginRitual";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Check, Clock3, Copy, Feather, LogIn, ScrollText, XCircle } from "lucide-react";
 import { LORE_MAX, whitelistSchema, type WhitelistInput } from "@/lib/whitelist";
 import type { Application } from "@/lib/models";
@@ -71,17 +71,29 @@ export function LoginGate() {
 }
 
 export function LetterForm({
+  original,
   onFinished,
   blood,
   trait,
 }: {
+  original?: Application;
   onFinished: () => void;
   blood: string;
   trait: string;
 }) {
   const { profile } = useAuth();
-  const qc = useQueryClient();
-  const [v, setV] = useState<Values>(EMPTY);
+  const [v, setV] = useState<Values>(() =>
+    original
+      ? {
+          real_name: original.real_name,
+          real_age: String(original.real_age),
+          character_name: original.character_name,
+          character_age: String(original.character_age),
+          character_lore: original.character_lore,
+          adult_confirmed: false,
+        }
+      : EMPTY,
+  );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [doneId, setDoneId] = useState("");
@@ -113,16 +125,20 @@ export function LetterForm({
     if (!profile || sending) return;
     setSending(true);
     try {
-      const app = await admissionsRepository.createApplication(profile.id, data);
+      const app = original
+        ? await admissionsRepository.resubmit(original, data)
+        : await admissionsRepository.createApplication(profile.id, data);
       setDoneId(app.id);
+      if (original) {
+        onFinished();
+        toast.success("Carta reenviada para análise.");
+      }
 
-try {
-  await discordAdmissions.syncNickname(app.id);
-} catch {
-  toast.warning(
-    "Carta enviada, mas não foi possível atualizar seu apelido no Discord."
-  );
-}
+      try {
+        await discordAdmissions.syncNickname(app.id);
+      } catch {
+        toast.warning("Carta enviada, mas não foi possível atualizar seu apelido no Discord.");
+      }
     } catch (e) {
       report(e);
     } finally {
@@ -279,16 +295,7 @@ try {
           disabled={sending}
           className="wax-btn disabled:opacity-60"
         >
-          <span>
-            {sending ? (
-              "Selando…"
-            ) : (
-              <>
-                Selar e<br />
-                enviar
-              </>
-            )}
-          </span>
+          <span>{sending ? "Selando…" : <>{original ? "Reenviar" : "Selar e enviar"}</>}</span>
         </button>
       </div>
     </article>
@@ -311,7 +318,12 @@ function Timeline({ app }: { app: Application }) {
   const items = [
     { label: "Inscrição enviada", date: app.created_at, response: null },
     ...(q.data ?? []).map((x) => ({
-      label: STATUS[x.new_status as keyof typeof STATUS].label,
+      label:
+        x.revision_action === "requested"
+          ? "Ajustes solicitados"
+          : x.revision_action === "resubmitted"
+            ? "Carta reenviada"
+            : STATUS[x.new_status as keyof typeof STATUS].label,
       date: x.created_at,
       response: x.response,
     })),
@@ -438,13 +450,34 @@ export function LetterDesk() {
     queryKey: ["my-apps", profile?.id],
     queryFn: () => admissionsRepository.listMyApplications(profile!.id),
     enabled: !!profile,
+    staleTime: 15000,
   });
   const [writeNew, setWriteNew] = useState(false);
   const [origin, setOrigin] = useState<{ blood: string; trait: string } | null>(null);
   const latest = q.data?.[0];
   return (
     <QueryState loading={q.isPending} error={q.error}>
-      {latest && !(latest.status === "rejected" && writeNew) ? (
+      {latest?.adjustment_note ? (
+        <div className="space-y-5">
+          <section className="rounded-xl border border-gold/30 bg-card p-5">
+            <h2 className="text-xl text-gold">Ajustes solicitados</h2>
+            <p className="mt-2 whitespace-pre-wrap">{latest.adjustment_note}</p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Edite e reenvie a mesma carta. Seu protocolo e sorteios serão mantidos.
+            </p>
+          </section>
+          <LetterForm
+            key={latest.id + ":" + latest.revision_no}
+            original={latest}
+            blood={latest.magic_bloodline ?? ""}
+            trait={latest.magic_trait ?? ""}
+            onFinished={() => {
+              void qc.invalidateQueries({ queryKey: ["my-apps"] });
+              void qc.invalidateQueries({ queryKey: ["application-reviews", latest.id] });
+            }}
+          />
+        </div>
+      ) : latest && !(latest.status === "rejected" && writeNew) ? (
         <LetterStatus
           app={latest}
           onWriteNew={latest.status === "rejected" ? () => setWriteNew(true) : undefined}

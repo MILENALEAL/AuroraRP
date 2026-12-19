@@ -11,12 +11,8 @@ export function AppHotbar() {
     <header className="sticky top-0 z-40 border-b border-border/50 bg-background/90 backdrop-blur-md">
       <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link to="/" className="flex shrink-0 items-center">
-  <img
-    src="/logo-aurora.png"
-    alt="Aurora RP"
-    className="h-10 w-auto object-contain"
-  />
-</Link>
+          <img src="/logo-aurora.webp" alt="Aurora RP" className="h-10 w-auto object-contain" />
+        </Link>
         <div className="order-last flex w-full flex-wrap items-center justify-center gap-1 lg:order-none lg:w-auto">
           {(
             [

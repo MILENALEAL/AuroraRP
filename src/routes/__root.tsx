@@ -1,3 +1,4 @@
+import { useRouterState } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -129,28 +130,35 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const internal = useRouterState({
+    select: (state) =>
+      ["/staff", "/gestao-escolar", "/painel-aluno"].includes(
+        state.location.pathname.replace(/\/$/, ""),
+      ),
+  });
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        {/* Required: nested routes render here. Removing <div className="flex min-h-screen flex-col"><AppHotbar/><main className="flex-1"><Outlet/></main><footer className="border-t border-border bg-plum-deep/40 p-8 text-center text-sm text-muted-foreground"><div className="mb-3 flex justify-center gap-4">{links.discord&&<a href={links.discord}>Discord</a>}{links.instagram&&<a href={links.instagram}>Instagram</a>}{links.youtube&&<a href={links.youtube}>YouTube</a>}</div>© 2026 Aurora RP — Comunidade de Roleplay.</footer></div><Toaster theme="dark" position="bottom-right"/> breaks all child routes. */}
-        <MagicBackground />
-        <CursorSparkles />
-        <MagicMusic />
+        {!internal && <MagicBackground />}
+        {!internal && <CursorSparkles />}
+        {!internal && <MagicMusic />}
         <div className="flex min-h-screen flex-col">
-          <AppHotbar />
+          {!internal && <AppHotbar />}
           <main className="flex-1">
             <Outlet />
           </main>
-          <footer className="border-t border-border bg-plum-deep/40 p-8 text-center text-sm text-muted-foreground">
-            <div className="mb-3 flex justify-center gap-4">
-              {links.discord && <a href={links.discord}>Discord</a>}
-              {links.instagram && <a href={links.instagram}>Instagram</a>}
-              {links.youtube && <a href={links.youtube}>YouTube</a>}
-            </div>
-            © 2026 Aurora RP — Comunidade de Roleplay.
-          </footer>
+          {!internal && (
+            <footer className="border-t border-border bg-plum-deep/40 p-8 text-center text-sm text-muted-foreground">
+              <div className="mb-3 flex justify-center gap-4">
+                {links.discord && <a href={links.discord}>Discord</a>}
+                {links.instagram && <a href={links.instagram}>Instagram</a>}
+                {links.youtube && <a href={links.youtube}>YouTube</a>}
+              </div>
+              © 2026 Aurora RP — Comunidade de Roleplay.
+            </footer>
+          )}
         </div>
         <Toaster theme="dark" position="bottom-right" />
       </AuthProvider>

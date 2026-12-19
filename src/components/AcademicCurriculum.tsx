@@ -8,7 +8,7 @@ import type { SchoolClass } from "@/lib/models";
 import { QueryState, report } from "@/lib/feedback";
 import { toast } from "sonner";
 import { attendancePercentage } from "@/services/academic-rules";
-import { CurriculumOverview } from "./RulesPage";
+
 const card = "aurora-surface rounded-2xl border border-border bg-card p-5 space-y-4";
 const field = "aurora-field w-full rounded-xl border border-border bg-background/50 p-3 text-sm";
 type Internship = {
@@ -33,7 +33,7 @@ export function StudentCurriculum({
 }: {
   character: Character;
   records: AcademicRecord[];
-  classes: SchoolClass[];
+  classes: Pick<SchoolClass, "id" | "discipline" | "examKind">[];
 }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -71,7 +71,11 @@ export function StudentCurriculum({
       await result(
         db().rpc("set_student_electives", { p_character: character.id, p_subjects: selected }),
       );
-      await qc.invalidateQueries({ queryKey: ["electives", character.id] });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["electives", character.id] }),
+        qc.invalidateQueries({ queryKey: ["school"] }),
+        qc.invalidateQueries({ queryKey: ["subject-enrollment"] }),
+      ]);
       setChoices(null);
       toast.success("Optativas salvas.");
     } catch (e) {
@@ -113,6 +117,10 @@ export function StudentCurriculum({
             ))}
           </div>
           <h4 className="text-gold">Escolha duas optativas</h4>
+          <p className="text-sm text-muted-foreground">
+            Acesse as disciplinas habilitadas abaixo. Uma matrícula ou desmatrícula registrada pela
+            equipe tem prioridade sobre estas escolhas.
+          </p>
           <QueryState loading={electives.isPending} error={electives.error}>
             <div className="grid gap-2 sm:grid-cols-2">
               {electiveSubjects.map((s) => (
@@ -188,12 +196,6 @@ export function StudentCurriculum({
           )}
         </QueryState>
       )}
-      <details className="rounded-xl border border-border p-4">
-        <summary className="cursor-pointer text-gold">Conheça os quatro anos de Hogwarts</summary>
-        <div className="mt-3">
-          <CurriculumOverview />
-        </div>
-      </details>
     </div>
   );
 }
@@ -321,7 +323,7 @@ export function ProgressionEvidence({ characterId }: { characterId: string }) {
   const q = useQuery({
     queryKey: ["progression-evidence", characterId],
     queryFn: () =>
-      result(db().rpc("staff_progression_results", { p_character: characterId })).then(
+      result(db().rpc("aurora_progression_results", { p_character: characterId })).then(
         (x) => x as ProgressionRow[],
       ),
   });

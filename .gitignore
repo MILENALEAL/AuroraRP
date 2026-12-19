@@ -38,3 +38,7 @@ dist-ssr
 
 # SQL privado (manter backup local)
 supabase/
+
+
+# Scripts SQL locais de migracao e reversao
+*.sql
