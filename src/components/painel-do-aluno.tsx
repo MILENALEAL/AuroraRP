@@ -8,7 +8,6 @@ import {
   GraduationCap,
   BookOpen,
   Trophy,
-  Users,
   ClipboardList,
   MessageSquare,
   UserRound,
@@ -49,15 +48,13 @@ export function PainelDoAluno() {
           ["calendar", "Agenda", CalendarDays],
           ["grades", "Boletim", GraduationCap],
           ["recovery", "Atividades", ClipboardList],
-          ["subjects", "Grade curricular", BookOpen],
+          ["subjects", "Grade curricular e professores", BookOpen],
           ["ranking", "Copa das Casas", Trophy],
           ["wall", "Avisos", MessageSquare],
-          ["teachers", "Professores", Users],
           ["history", "Histórico escolar", History],
         ] as const)
       : []),
     ["letter", "Minha inscrição", ScrollText],
-    ["letters", "Histórico de cartas", History],
   ] as const;
   if (q.isPending || q.error)
     return (
@@ -80,9 +77,10 @@ export function PainelDoAluno() {
         {tab === "home" ? "Meu painel" : menu.find(([id]) => id === tab)?.[1]}
       </h1>
       {tab === "letter" ? (
-        <LetterDesk />
-      ) : tab === "letters" ? (
-        <HistoryView apps={apps} />
+        <div className="space-y-6">
+          <LetterDesk />
+          {apps.length > 1 && <HistoryView apps={apps.slice(1)} />}
+        </div>
       ) : (
         admitted && (
           <AcademicDashboard
@@ -103,7 +101,7 @@ function HistoryView({ apps }: { apps: Application[] }) {
     <div className="rounded-xl border border-border bg-card/70 p-6">
       <div className="mb-6 flex items-center gap-3">
         <History className="h-5 w-5 text-gold" />
-        <h2 className="text-2xl text-gold">Histórico de inscrições</h2>
+        <h2 className="text-2xl text-gold">Cartas anteriores</h2>
       </div>
       <div className="space-y-3">
         {apps.map((app) => (

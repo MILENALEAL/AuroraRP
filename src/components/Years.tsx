@@ -9,21 +9,21 @@ export function Years({
   return (
     <fieldset>
       <legend className="mb-2 text-sm">Anos acadêmicos</legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {schoolYears.map((y) => (
           <label
             key={y}
-            className="flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm has-checked:bg-gold/10 has-disabled:opacity-40"
+            className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border px-3 py-2 text-sm leading-none cursor-pointer transition-colors has-checked:border-gold/60 has-checked:bg-gold/10 has-disabled:cursor-not-allowed has-disabled:opacity-40"
           >
             <input
-              className="accent-gold"
+              className="m-0 h-4 w-4 shrink-0 accent-gold"
               type="checkbox"
               name="years"
               value={y}
               disabled={!allowed.includes(y)}
               defaultChecked={allowed.includes(y) && !!value?.includes(y)}
             />
-            {y}º ano
+            <span className="whitespace-nowrap">{y}º ano</span>
           </label>
         ))}
       </div>

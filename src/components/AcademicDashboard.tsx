@@ -516,10 +516,8 @@ export function AcademicDashboard({
                 </article>
               ))}
           </div>
-        </div>
-      )}
-      {tab === "teachers" && (
-        <div className="grid gap-3 sm:grid-cols-2">
+          <h3 className="pt-4 text-xl">Professores</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
           {d.teachers
             .filter((t) => t.active)
             .map((t) => (
@@ -533,6 +531,12 @@ export function AcademicDashboard({
                 </p>
               </article>
             ))}
+          </div>
+          {!d.teachers.some((t) => t.active) && (
+            <p className="text-sm text-muted-foreground">
+              Nenhum professor cadastrado no momento.
+            </p>
+          )}
         </div>
       )}
       {tab === "wall" && (

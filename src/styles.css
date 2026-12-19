@@ -913,7 +913,7 @@
   border-color: var(--gold);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 14%, transparent);
 }
-.aurora-management label > :is(input, select, textarea) {
+.aurora-management label > :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]) {
   display: block;
   margin-top: 0.45rem;
 }

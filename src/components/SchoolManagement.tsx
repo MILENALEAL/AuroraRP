@@ -215,15 +215,16 @@ export function SchoolManagement() {
         {tab === "recovery" && <RecoveryManagement />}
         {tab === "calendar" && (
           <div className={panel}>
-            <div className="mb-4 flex flex-wrap gap-3 items-center">
-              <label className="text-sm">
-                Ano do calendário{" "}
+            <div className="mb-5 flex flex-wrap items-end gap-3">
+              <label className="grid w-full gap-2 text-sm sm:w-56">
+                <span>Ano do calendário</span>
                 <select
-                  className={`${field} w-auto`}
+                  className={field}
+                  style={{ height: "3.25rem", marginTop: 0 }}
                   value={calendarYear}
                   onChange={(e) => setCalendarYear(Number(e.target.value))}
                 >
-                  <option value={0}>Todos</option>
+                  <option value={0}>Todos os anos</option>
                   {[1, 2, 3, 4].map((y) => (
                     <option key={y} value={y}>
                       {y}º ano
@@ -231,13 +232,14 @@ export function SchoolManagement() {
                   ))}
                 </select>
               </label>
-              <label className="text-sm flex items-center gap-2">
+              <label className="flex h-13 w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-background/50 px-4 text-sm transition-colors has-checked:border-gold/60 has-checked:bg-gold/10 sm:w-auto">
                 <input
+                  className="m-0 h-4 w-4 shrink-0 accent-gold"
                   type="checkbox"
                   checked={mineOnly}
                   onChange={(e) => setMineOnly(e.target.checked)}
-                />{" "}
-                Só meus horários
+                />
+                <span className="whitespace-nowrap">Só meus horários</span>
               </label>
             </div>
             <SchoolCalendar

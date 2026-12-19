@@ -53,7 +53,7 @@ export function LateAttendee({
       {open && (
         <QueryState loading={q.isPending} error={q.error}>
           <p className="text-sm text-muted-foreground">
-            Inclua somente quem participou da aula e está habilitado no ano e disciplina. A inclusão
+            Inclua quem está participando ou participou da aula e está habilitado no ano e disciplina. A inclusão
             não valida presença nem falta. O limite de vagas é da inscrição prévia.
           </p>
           <input
